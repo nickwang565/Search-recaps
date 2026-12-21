@@ -736,30 +736,30 @@
       </button>
 
       <h2 class="text-lg font-black mb-1 flex items-center gap-2">
-        <i data-lucide="database" class="w-5 h-5 accent-text"></i> 匯入你的搜尋紀錄
+        <i data-lucide="database" class="w-5 h-5 accent-text"></i> <span data-en="Import your search history">匯入你的搜尋紀錄</span>
       </h2>
-      <p class="text-xs text-muted mb-5">拖曳 Google Takeout 檔案，100% 在你的瀏覽器本地解析，資料不會上傳。</p>
+      <p class="text-xs text-muted mb-5" data-en="Drop in your Google Takeout file. It is processed 100% in your browser and never uploaded.">拖曳 Google Takeout 檔案，100% 在你的瀏覽器本地解析，資料不會上傳。</p>
 
       <div class="grid grid-cols-1 gap-4">
         <!-- Option 2: Real Local Takeout File Upload -->
         <div class="elevated rounded-2xl p-4 border border-[var(--border-color)] flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-emerald-400">匯入你的 Google Takeout 檔案</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">立即可用</span>
+              <span class="text-xs font-bold text-emerald-400" data-en="Import your Google Takeout file">匯入你的 Google Takeout 檔案</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold" data-en="Ready to use">立即可用</span>
             </div>
             <div id="dropzone" class="border-2 border-dashed border-[var(--border-color)] hover:border-[var(--accent)] rounded-xl p-4 text-center cursor-pointer transition mb-2.5">
               <i data-lucide="upload-cloud" class="w-7 h-7 mx-auto mb-1.5 accent-text"></i>
-              <div class="text-xs font-bold">直接拖曳整個 Takeout .zip 或多份 JSON / HTML</div>
-              <div class="text-[11px] text-muted mt-1">自動解壓搜尋紀錄 + Chrome History 並智慧去重，100% 本地運算</div>
+              <div class="text-xs font-bold" data-en="Drop the whole Takeout .zip, or several JSON / HTML files">直接拖曳整個 Takeout .zip 或多份 JSON / HTML</div>
+              <div class="text-[11px] text-muted mt-1" data-en="Search, YouTube and Chrome history are unpacked and de-duplicated automatically, all locally">自動解壓搜尋紀錄 + Chrome History 並智慧去重，100% 本地運算</div>
               <input id="file-input" type="file" accept=".zip,.json,.html,.htm" multiple class="hidden" />
             </div>
             <label class="flex items-center gap-2 text-[11px] text-muted mb-2.5 cursor-pointer select-none">
               <input id="chk-merge-mode" type="checkbox" class="accent-sky-400" />
-              <span>追加合併模式（將新檔案合併進目前紀錄並自動去重，適合補齊多帳號或 Chrome 紀錄）</span>
+              <span data-en="Merge mode (add new files to the current records and remove duplicates, e.g. to combine accounts or add Chrome history)">追加合併模式（將新檔案合併進目前紀錄並自動去重，適合補齊多帳號或 Chrome 紀錄）</span>
             </label>
           </div>
-          <div class="text-[11px] text-muted rounded-xl border border-[var(--border-color)] p-3 space-y-3">
+          <div class="lang-zh text-[11px] text-muted rounded-xl border border-[var(--border-color)] p-3 space-y-3">
             <div class="font-bold accent-text">還沒有紀錄檔？申請一次，之後就不用等</div>
 
             <div class="space-y-1.5">
@@ -789,21 +789,51 @@
 
             <div>如果按鈕沒有自動預選，直接到 <a href="https://takeout.google.com/" target="_blank" rel="noopener" class="underline accent-text">takeout.google.com</a>，先按「取消全選」再照清單勾選即可。只選搜尋時通常幾分鐘就好。資料只在你的瀏覽器裡處理，不會上傳。</div>
           </div>
+          <div class="lang-en hidden text-[11px] text-muted rounded-xl border border-[var(--border-color)] p-3 space-y-3">
+            <div class="font-bold accent-text">Don't have a file yet? Request it once, then come back later</div>
+
+            <div class="space-y-1.5">
+              <div class="font-semibold text-[var(--text-main)]">1. Pick one and open Google's export page</div>
+              <div class="grid grid-cols-1 gap-2">
+                <a href="https://takeout.google.com/settings/takeout/custom/myactivity" target="_blank" rel="noopener" class="btn-primary text-center px-3 py-2 rounded-lg text-xs">Google Search only (fastest, recommended)</a>
+                <a href="https://takeout.google.com/settings/takeout/custom/myactivity,youtube" target="_blank" rel="noopener" class="elevated border border-[var(--border-color)] hover:border-[var(--accent)] text-center px-3 py-2 rounded-lg text-xs font-bold">Search + YouTube</a>
+                <a href="https://takeout.google.com/settings/takeout/custom/myactivity,chrome" target="_blank" rel="noopener" class="elevated border border-[var(--border-color)] hover:border-[var(--accent)] text-center px-3 py-2 rounded-lg text-xs font-bold">Search + Chrome browsing history (needs Chrome sync)</a>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-semibold text-[var(--text-main)]">2. On Google's page, tick exactly this</div>
+              <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-1.5 leading-relaxed">
+                <div>✅ <b>My Activity</b>: open "All activity data included" → Deselect all → <b>tick only "Search"</b> (add "YouTube" if you want it) → OK</div>
+                <div>✅ "Multiple formats": change activity records from HTML to <b>JSON</b></div>
+                <div>✅ <b>YouTube and YouTube Music</b> (optional): open "All YouTube data included" → Deselect all → <b>tick only "history"</b></div>
+                <div>✅ <b>Chrome</b> (optional): open "All Chrome data included" → Deselect all → <b>tick only "BrowserHistory"</b></div>
+                <div>❌ Leave everything else unticked (especially Gmail, Drive, Photos and YouTube videos, which make the file huge and slow)</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-semibold text-[var(--text-main)]">3. Create the export, then you can leave</div>
+              <div class="leading-relaxed">Click "Next step" → delivery method <b>Send download link via email</b>, frequency <b>Export once</b>, file type <b>.zip</b> → <b>Create export</b>. Google first sends an "archive requested" confirmation email, which is normal. Wait for the second email saying your data is ready, download the .zip, come back here and <b>drop it into the box above</b> (no need to unzip; on a phone, tap the box to pick the file). You can select several files at once; they are merged and de-duplicated.</div>
+            </div>
+
+            <div>If the buttons don't preselect anything, go to <a href="https://takeout.google.com/" target="_blank" rel="noopener" class="underline accent-text">takeout.google.com</a>, press "Deselect all" and tick the same items. Search-only exports usually take a few minutes. Your data stays in your browser and is never uploaded.</div>
+          </div>
         </div>
       </div>
 
       <!-- Demo Dataset Switcher -->
       <div class="mt-4 pt-4 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs text-muted">或切換不同大眾示範角色，體驗「五年缺年自動略過」與多元分類：</span>
+        <span class="text-xs text-muted" data-en="Or try a sample persona:">或切換不同大眾示範角色，體驗「五年缺年自動略過」與多元分類：</span>
         <div class="flex flex-wrap gap-2">
           <button data-demo="general4y" class="demo-btn elevated hover:border-[var(--accent)] border border-[var(--border-color)] px-3 py-1.5 rounded-lg text-xs font-semibold">
-            日常探索家（2023–2026，2022無資料）
+            <span data-en="Everyday explorer (2023–2026, no 2022 data)">日常探索家（2023–2026，2022無資料）</span>
           </button>
           <button data-demo="explorer5y" class="demo-btn elevated hover:border-[var(--accent)] border border-[var(--border-color)] px-3 py-1.5 rounded-lg text-xs font-semibold">
-            全能旅行生活家（完整 2022–2026 五年）
+            <span data-en="Travel & lifestyle (full 2022–2026)">全能旅行生活家（完整 2022–2026 五年）</span>
           </button>
           <button data-demo="creator5y" class="demo-btn elevated hover:border-[var(--accent)] border border-[var(--border-color)] px-3 py-1.5 rounded-lg text-xs font-semibold">
-            職場進修與科技控（2022–2026）
+            <span data-en="Work, learning & tech (2022–2026)">職場進修與科技控（2022–2026）</span>
           </button>
         </div>
       </div>
@@ -951,6 +981,12 @@
       document.querySelectorAll('[data-view="studio"]').forEach(el => {
         el.innerHTML = `<i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> ${t('navStudio')}`;
       });
+      document.querySelectorAll('[data-en]').forEach(el => {
+        if (el.dataset.zh === undefined) el.dataset.zh = el.textContent;
+        el.textContent = en ? el.dataset.en : el.dataset.zh;
+      });
+      document.querySelectorAll('.lang-zh').forEach(el => el.classList.toggle('hidden', en));
+      document.querySelectorAll('.lang-en').forEach(el => el.classList.toggle('hidden', !en));
       const impBtn = document.getElementById('btn-open-connect');
       if (impBtn) impBtn.innerHTML = `<i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> <span>${t('btnImport')}</span>`;
 
