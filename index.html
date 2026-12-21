@@ -759,17 +759,35 @@
               <span>追加合併模式（將新檔案合併進目前紀錄並自動去重，適合補齊多帳號或 Chrome 紀錄）</span>
             </label>
           </div>
-          <div class="text-[11px] text-muted rounded-xl border border-[var(--border-color)] p-3 space-y-2.5">
-            <div class="font-bold accent-text">怎麼取得你的紀錄檔（約 3 分鐘操作，之後等 Google 準備）</div>
-            <ol class="list-decimal list-inside space-y-2 leading-relaxed">
-              <li>打開 <a href="https://takeout.google.com/" target="_blank" rel="noopener" class="underline accent-text font-semibold">Google Takeout</a>，先按「<b>取消全選</b>」。</li>
-              <li>往下找到「<b>我的活動</b>」並打勾。點「<b>所有活動資料已包含</b>」，先取消全選，只勾「<b>搜尋</b>」（想算 YouTube 再勾「<b>YouTube</b>」），按確定。再點「<b>多種格式</b>」，把活動紀錄的 <b>HTML 改成 JSON</b>。</li>
-              <li>想算 YouTube 的話，另外勾「<b>YouTube 和 YouTube Music</b>」，點「<b>所有 YouTube 資料已包含</b>」，先取消全選，<b>只勾「記錄」</b>（不要勾影片、播放清單，檔案會變超大）。格式一樣改成 JSON。</li>
-              <li>按最下面的「<b>下一步</b>」，傳送方式選「<b>透過電子郵件傳送下載連結</b>」、頻率「<b>匯出一次</b>」、檔案類型「<b>.zip</b>」，按「<b>建立匯出作業</b>」。</li>
-              <li>Google 會先寄一封「<b>已要求封存 Google 資料</b>」的確認信，這是正常的，不是風險通知。再等第二封「可供下載」的信，從信裡下載 .zip。</li>
-              <li>回到這裡，把 .zip <b>直接拖進上方框框</b>（不用解壓縮）。手機也可以點框框選檔案。</li>
-            </ol>
-            <div>只選搜尋和 YouTube 記錄，檔案小，通常幾分鐘就好。資料只在你的瀏覽器裡處理，不會上傳。</div>
+          <div class="text-[11px] text-muted rounded-xl border border-[var(--border-color)] p-3 space-y-3">
+            <div class="font-bold accent-text">還沒有紀錄檔？申請一次，之後就不用等</div>
+
+            <div class="space-y-1.5">
+              <div class="font-semibold text-[var(--text-main)]">① 選一個，前往 Google 匯出頁</div>
+              <div class="grid grid-cols-1 gap-2">
+                <a href="https://takeout.google.com/settings/takeout/custom/myactivity" target="_blank" rel="noopener" class="btn-primary text-center px-3 py-2 rounded-lg text-xs">只要 Google 搜尋（最快，推薦）</a>
+                <a href="https://takeout.google.com/settings/takeout/custom/myactivity,youtube" target="_blank" rel="noopener" class="elevated border border-[var(--border-color)] hover:border-[var(--accent)] text-center px-3 py-2 rounded-lg text-xs font-bold">搜尋 + YouTube</a>
+                <a href="https://takeout.google.com/settings/takeout/custom/myactivity,chrome" target="_blank" rel="noopener" class="elevated border border-[var(--border-color)] hover:border-[var(--accent)] text-center px-3 py-2 rounded-lg text-xs font-bold">搜尋 + Chrome 瀏覽紀錄（需開啟 Chrome 同步）</a>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-semibold text-[var(--text-main)]">② 在 Google 頁面照這張清單勾選</div>
+              <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-1.5 leading-relaxed">
+                <div>✅ <b>我的活動</b>：點「所有活動資料已包含」→「取消全選」→ <b>只勾「搜尋」</b>（想算 YouTube 就加勾「YouTube」）→ 確定</div>
+                <div>✅ 「多種格式」：把活動紀錄從 HTML 改成 <b>JSON</b></div>
+                <div>✅ <b>YouTube 和 YouTube Music</b>（選配）：點「所有 YouTube 資料已包含」→「取消全選」→ <b>只勾「記錄」</b></div>
+                <div>✅ <b>Chrome</b>（選配）：點「所有 Chrome 資料已包含」→「取消全選」→ <b>只勾「瀏覽記錄」</b></div>
+                <div>❌ 其他項目全部不要勾（尤其 Gmail、雲端硬碟、相簿、YouTube 影片，會讓檔案變超大、等很久）</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-semibold text-[var(--text-main)]">③ 建立匯出，然後可以先離開</div>
+              <div class="leading-relaxed">按最下面「下一步」→ 傳送方式選「<b>透過電子郵件傳送下載連結</b>」、頻率「<b>匯出一次</b>」、類型「<b>.zip</b>」→「<b>建立匯出作業</b>」。Google 先寄的「已要求封存」是確認信，屬正常；等第二封「可供下載」的信，下載 .zip 後回到這裡，<b>直接拖進上方框框</b>（不用解壓縮，手機可點框框選檔案）。多份檔案可一起選，會自動合併去重。</div>
+            </div>
+
+            <div>如果按鈕沒有自動預選，直接到 <a href="https://takeout.google.com/" target="_blank" rel="noopener" class="underline accent-text">takeout.google.com</a>，先按「取消全選」再照清單勾選即可。只選搜尋時通常幾分鐘就好。資料只在你的瀏覽器裡處理，不會上傳。</div>
           </div>
         </div>
       </div>
