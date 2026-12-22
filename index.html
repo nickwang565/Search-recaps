@@ -754,70 +754,81 @@
               <div class="text-[11px] text-muted mt-1" data-en="Search, YouTube and Chrome history are unpacked and de-duplicated automatically, all locally">自動解壓搜尋紀錄 + Chrome History 並智慧去重，100% 本地運算</div>
               <input id="file-input" type="file" multiple class="hidden" />
             </div>
+            <div id="import-queue" class="hidden text-[11px] text-muted space-y-2 mb-3">
+              <div id="queue-list" class="space-y-1.5"></div>
+              <div class="flex gap-2">
+                <button id="btn-start-import" class="btn-primary flex-1 py-2.5 rounded-xl text-xs"></button>
+                <button id="btn-clear-queue" class="elevated border border-[var(--border-color)] px-3 py-2.5 rounded-xl text-xs font-bold"></button>
+              </div>
+            </div>
+            <div id="import-progress" class="hidden text-[11px] text-muted space-y-1.5 mb-3">
+              <div class="flex justify-between gap-2"><span id="progress-label" class="font-semibold text-[var(--text-main)] min-w-0 truncate"></span><span id="progress-pct" class="shrink-0"></span></div>
+              <div class="h-2.5 rounded-full bg-black/30 overflow-hidden"><div id="progress-bar" class="h-full gradient-bg rounded-full" style="width:0%"></div></div>
+              <div id="progress-detail" class="break-words"></div>
+            </div>
+            <div id="import-report" class="hidden text-[11px] space-y-2 mb-3"></div>
             <label class="flex items-center gap-2 text-[11px] text-muted mb-2.5 cursor-pointer select-none">
               <input id="chk-merge-mode" type="checkbox" class="accent-sky-400" />
               <span data-en="Merge mode (add new files to the current records and remove duplicates, e.g. to combine accounts or add Chrome history)">追加合併模式（將新檔案合併進目前紀錄並自動去重，適合補齊多帳號或 Chrome 紀錄）</span>
             </label>
           </div>
           <div class="lang-zh text-[11px] text-muted rounded-xl border border-[var(--border-color)] p-3 space-y-3">
-            <div class="font-bold accent-text">還沒有紀錄檔？申請一次，之後就不用等</div>
+            <div class="font-bold accent-text">還沒有紀錄檔？勾你要的項目，各自匯出一次</div>
+            <div class="flex items-center gap-2"><label class="shrink-0">要匯出的 Google 帳號</label><select data-authuser class="elevated text-[11px] px-2 py-1 rounded-lg border border-[var(--border-color)] min-w-0"><option value="">自動（預設帳號）</option><option value="0">第 1 個登入的帳號</option><option value="1">第 2 個登入的帳號</option><option value="2">第 3 個登入的帳號</option></select></div>
 
-            <div class="space-y-1.5">
-              <div class="font-semibold text-[var(--text-main)]">① 選一個，前往 Google 匯出頁</div>
-              <div class="grid grid-cols-1 gap-2">
-                <a href="https://takeout.google.com/settings/takeout/custom/myactivity" target="_blank" rel="noopener" class="btn-primary text-center px-3 py-2 rounded-lg text-xs">只要 Google 搜尋（最快，推薦）</a>
-                <a href="https://takeout.google.com/settings/takeout/custom/myactivity,youtube" target="_blank" rel="noopener" class="elevated border border-[var(--border-color)] hover:border-[var(--accent)] text-center px-3 py-2 rounded-lg text-xs font-bold">搜尋 + YouTube</a>
-                <a href="https://takeout.google.com/settings/takeout/custom/myactivity,chrome" target="_blank" rel="noopener" class="elevated border border-[var(--border-color)] hover:border-[var(--accent)] text-center px-3 py-2 rounded-lg text-xs font-bold">搜尋 + Chrome 瀏覽紀錄（需開啟 Chrome 同步）</a>
+            <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-2 leading-relaxed">
+              <div class="font-semibold text-[var(--text-main)]">① Google 搜尋（必選）</div>
+              <label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" data-opt-chk="yt" class="accent-sky-400" /><span>同時加入 YouTube 觀看與搜尋紀錄（在同一份裡，不用另外匯出）</span></label>
+              <a href="https://takeout.google.com/settings/takeout/custom/myactivity" data-takeout-base="https://takeout.google.com/settings/takeout/custom/myactivity" target="_blank" rel="noopener" class="btn-primary block text-center px-3 py-2.5 rounded-lg text-xs">前往 Google Takeout：已預選「我的活動」（開新分頁）</a>
+              <div>✅ 進去後確認<b>只有「我的活動」被勾</b>。點它的「所有活動資料已包含」→「取消全選」→ 只勾「搜尋」<span data-opt-show="yt" class="hidden">和「YouTube」</span> → 確定。</div>
+              <div>✅ 格式用預設的 <b>HTML 就可以</b>，不用改（手機上找不到「多種格式」也沒關係）。在電腦上若找得到，改成 JSON 會讀得更快一點。</div>
+            </div>
+
+            <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-2 leading-relaxed">
+              <label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" data-opt-chk="chrome" class="accent-sky-400" /><span class="font-semibold text-[var(--text-main)]">② 也要 Chrome 瀏覽紀錄（選配，需開啟 Chrome 同步；會是另一份匯出）</span></label>
+              <div data-opt-show="chrome" class="hidden space-y-2">
+                <a href="https://takeout.google.com/settings/takeout/custom/chrome" data-takeout-base="https://takeout.google.com/settings/takeout/custom/chrome" target="_blank" rel="noopener" class="btn-primary block text-center px-3 py-2.5 rounded-lg text-xs">前往 Google Takeout：已預選「Chrome」（開新分頁）</a>
+                <div>✅ 進去後確認<b>只有「Chrome」被勾</b>。點它的「所有 Chrome 資料已包含」→「取消全選」→ <b>只勾「瀏覽記錄」</b>→ 確定。</div>
+                <div class="text-amber-400">這個連結我沒驗證過。如果進去後很多項目都被勾了，先按「取消全選」，再只勾「Chrome」。</div>
               </div>
             </div>
 
-            <div class="space-y-1.5">
-              <div class="font-semibold text-[var(--text-main)]">② 在 Google 頁面照這張清單勾選</div>
-              <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-1.5 leading-relaxed">
-                <div>✅ <b>我的活動</b>：點「所有活動資料已包含」→「取消全選」→ <b>只勾「搜尋」</b>（想算 YouTube 就加勾「YouTube」）→ 確定</div>
-                <div>✅ 「多種格式」：把活動紀錄從 HTML 改成 <b>JSON</b></div>
-                <div>✅ <b>YouTube 和 YouTube Music</b>（選配）：點「所有 YouTube 資料已包含」→「取消全選」→ <b>只勾「記錄」</b></div>
-                <div>✅ <b>Chrome</b>（選配）：點「所有 Chrome 資料已包含」→「取消全選」→ <b>只勾「瀏覽記錄」</b></div>
-                <div>❌ 其他項目全部不要勾（尤其 Gmail、雲端硬碟、相簿、YouTube 影片，會讓檔案變超大、等很久）</div>
-              </div>
-            </div>
+            <div class="text-amber-400">⚠ 每次匯出前都看一下最下面的「預估大小」：應該是 <b>MB</b>。出現 GB 就代表還有東西沒取消（Gmail、雲端硬碟、相簿、YouTube 影片…）。</div>
 
             <div class="space-y-1.5">
               <div class="font-semibold text-[var(--text-main)]">③ 建立匯出，然後可以先離開</div>
-              <div class="leading-relaxed">按最下面「下一步」→ 傳送方式選「<b>透過電子郵件傳送下載連結</b>」、頻率「<b>匯出一次</b>」、類型「<b>.zip</b>」→「<b>建立匯出作業</b>」。Google 先寄的「已要求封存」是確認信，屬正常；等第二封「可供下載」的信，下載 .zip 後回到這裡，<b>直接拖進上方框框</b>（不用解壓縮，手機可點框框選檔案）。多份檔案可一起選，會自動合併去重。</div>
+              <div class="leading-relaxed">按最下面「下一步」→ 傳送方式選「<b>透過電子郵件傳送下載連結</b>」、頻率「<b>匯出一次</b>」、類型「<b>.zip</b>」→「<b>建立匯出作業</b>」。Google 先寄的「已要求封存」是確認信，屬正常；等第二封「可供下載」的信，下載 .zip 後回到這裡，<b>直接選進上方框框</b>。有兩份（搜尋、Chrome）就<b>一起選</b>，網站會自動合併去重。手機請先下載到手機再選檔；電腦直接選下載資料夾裡的檔案即可。</div>
             </div>
-
-            <div>如果按鈕沒有自動預選，直接到 <a href="https://takeout.google.com/" target="_blank" rel="noopener" class="underline accent-text">takeout.google.com</a>，先按「取消全選」再照清單勾選即可。只選搜尋時通常幾分鐘就好。資料只在你的瀏覽器裡處理，不會上傳。</div>
+            <div>資料只在你的瀏覽器裡處理，不會上傳。</div>
           </div>
           <div class="lang-en hidden text-[11px] text-muted rounded-xl border border-[var(--border-color)] p-3 space-y-3">
-            <div class="font-bold accent-text">Don't have a file yet? Request it once, then come back later</div>
+            <div class="font-bold accent-text">No file yet? Tick what you want, then export each one once</div>
+            <div class="flex items-center gap-2"><label class="shrink-0">Google account to export</label><select data-authuser class="elevated text-[11px] px-2 py-1 rounded-lg border border-[var(--border-color)] min-w-0"><option value="">Automatic (default account)</option><option value="0">1st signed-in account</option><option value="1">2nd signed-in account</option><option value="2">3rd signed-in account</option></select></div>
 
-            <div class="space-y-1.5">
-              <div class="font-semibold text-[var(--text-main)]">1. Pick one and open Google's export page</div>
-              <div class="grid grid-cols-1 gap-2">
-                <a href="https://takeout.google.com/settings/takeout/custom/myactivity" target="_blank" rel="noopener" class="btn-primary text-center px-3 py-2 rounded-lg text-xs">Google Search only (fastest, recommended)</a>
-                <a href="https://takeout.google.com/settings/takeout/custom/myactivity,youtube" target="_blank" rel="noopener" class="elevated border border-[var(--border-color)] hover:border-[var(--accent)] text-center px-3 py-2 rounded-lg text-xs font-bold">Search + YouTube</a>
-                <a href="https://takeout.google.com/settings/takeout/custom/myactivity,chrome" target="_blank" rel="noopener" class="elevated border border-[var(--border-color)] hover:border-[var(--accent)] text-center px-3 py-2 rounded-lg text-xs font-bold">Search + Chrome browsing history (needs Chrome sync)</a>
+            <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-2 leading-relaxed">
+              <div class="font-semibold text-[var(--text-main)]">1. Google Search (always)</div>
+              <label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" data-opt-chk="yt" class="accent-sky-400" /><span>Also include YouTube watch and search history (same export)</span></label>
+              <a href="https://takeout.google.com/settings/takeout/custom/myactivity" data-takeout-base="https://takeout.google.com/settings/takeout/custom/myactivity" target="_blank" rel="noopener" class="btn-primary block text-center px-3 py-2.5 rounded-lg text-xs">Open Google Takeout: "My Activity" preselected (new tab)</a>
+              <div>✅ Check that <b>only "My Activity" is ticked</b>. Open "All activity data included" → Deselect all → tick only "Search"<span data-opt-show="yt" class="hidden">and "YouTube"</span>. → OK.</div>
+              <div>✅ Keep the default format: <b>HTML is fine</b> (no need to change it; phones often do not show "Multiple formats"). On a computer you can switch to JSON for slightly faster reading.</div>
+            </div>
+
+            <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-2 leading-relaxed">
+              <label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" data-opt-chk="chrome" class="accent-sky-400" /><span class="font-semibold text-[var(--text-main)]">2. Also Chrome browsing history (optional, needs Chrome sync; a separate export)</span></label>
+              <div data-opt-show="chrome" class="hidden space-y-2">
+                <a href="https://takeout.google.com/settings/takeout/custom/chrome" data-takeout-base="https://takeout.google.com/settings/takeout/custom/chrome" target="_blank" rel="noopener" class="btn-primary block text-center px-3 py-2.5 rounded-lg text-xs">Open Google Takeout: "Chrome" preselected (new tab)</a>
+                <div>✅ Check that <b>only "Chrome" is ticked</b>. Open "All Chrome data included" → Deselect all → <b>tick only "BrowserHistory"</b> → OK.</div>
+                <div class="text-amber-400">I have not verified this link. If many items are ticked, press "Deselect all" and tick only "Chrome".</div>
               </div>
             </div>
 
-            <div class="space-y-1.5">
-              <div class="font-semibold text-[var(--text-main)]">2. On Google's page, tick exactly this</div>
-              <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-1.5 leading-relaxed">
-                <div>✅ <b>My Activity</b>: open "All activity data included" → Deselect all → <b>tick only "Search"</b> (add "YouTube" if you want it) → OK</div>
-                <div>✅ "Multiple formats": change activity records from HTML to <b>JSON</b></div>
-                <div>✅ <b>YouTube and YouTube Music</b> (optional): open "All YouTube data included" → Deselect all → <b>tick only "history"</b></div>
-                <div>✅ <b>Chrome</b> (optional): open "All Chrome data included" → Deselect all → <b>tick only "BrowserHistory"</b></div>
-                <div>❌ Leave everything else unticked (especially Gmail, Drive, Photos and YouTube videos, which make the file huge and slow)</div>
-              </div>
-            </div>
+            <div class="text-amber-400">⚠ Before each export, check the "estimated size" at the bottom: it should be in <b>MB</b>. GB means something is still ticked (Gmail, Drive, Photos, YouTube videos…).</div>
 
             <div class="space-y-1.5">
               <div class="font-semibold text-[var(--text-main)]">3. Create the export, then you can leave</div>
-              <div class="leading-relaxed">Click "Next step" → delivery method <b>Send download link via email</b>, frequency <b>Export once</b>, file type <b>.zip</b> → <b>Create export</b>. Google first sends an "archive requested" confirmation email, which is normal. Wait for the second email saying your data is ready, download the .zip, come back here and <b>drop it into the box above</b> (no need to unzip; on a phone, tap the box to pick the file). You can select several files at once; they are merged and de-duplicated.</div>
+              <div class="leading-relaxed">Click "Next step" → delivery <b>Send download link via email</b>, frequency <b>Export once</b>, type <b>.zip</b> → <b>Create export</b>. Google first sends an "archive requested" confirmation email, which is normal. Wait for the second email saying your data is ready, download the .zip, come back and <b>pick it in the box above</b>. If you made two exports (Search, Chrome), <b>select both together</b>; they are merged and de-duplicated. On a phone, download to the phone first; on a computer just pick the file from your Downloads folder.</div>
             </div>
-
-            <div>If the buttons don't preselect anything, go to <a href="https://takeout.google.com/" target="_blank" rel="noopener" class="underline accent-text">takeout.google.com</a>, press "Deselect all" and tick the same items. Search-only exports usually take a few minutes. Your data stays in your browser and is never uploaded.</div>
+            <div>Your data stays in your browser and is never uploaded.</div>
           </div>
         </div>
       </div>
@@ -1203,31 +1214,37 @@
       return { known: ok, skip: !ok, yt };
     }
 
+    // One My Activity item ({title, titleUrl, time, products/header}) -> dashboard record (or null)
+    function activityItemToRecord(item) {
+      if (!item || !item.title || !item.time) return null;
+      const src = isSearchProductItem(item);
+      if (src.skip) return null; // Maps / Play / Ads etc.
+      const d = new Date(item.time);
+      if (isNaN(d.getTime())) return null;
+      const isYt = src.yt || /(^|\.)youtube\.com/.test(String(item.titleUrl || '').replace(/^https?:\/\//, ''));
+      const parsed = cleanTitleAndAction(item.title, item.titleUrl, src.known, isYt);
+      if (!parsed || !parsed.query) return null;
+      return {
+        action: parsed.action,
+        source: isYt ? 'youtube' : 'search',
+        query: parsed.query,
+        url: item.titleUrl ? unwrapGoogleUrl(item.titleUrl) : '',
+        time: d.getTime(),
+        year: d.getFullYear(),
+        month: d.getMonth() + 1,
+        dayOfWeek: d.getDay(),
+        hour: d.getHours()
+      };
+    }
+
     function parseTakeoutJSON(text) {
       const json = JSON.parse(text);
       const records = [];
       // Case A: Standard Google Takeout MyActivity.json (Array)
       if (Array.isArray(json)) {
         for (const item of json) {
-          if (!item || !item.title || !item.time) continue;
-          const src = isSearchProductItem(item);
-          if (src.skip) continue; // YouTube / Maps / Play etc.
-          const d = new Date(item.time);
-          if (isNaN(d.getTime())) continue;
-          const isYt = src.yt || /(^|\.)youtube\.com/.test(String(item.titleUrl || '').replace(/^https?:\/\//, ''));
-          const parsed = cleanTitleAndAction(item.title, item.titleUrl, src.known, isYt);
-          if (!parsed || !parsed.query) continue;
-          records.push({
-            action: parsed.action,
-            source: isYt ? 'youtube' : 'search',
-            query: parsed.query,
-            url: item.titleUrl ? unwrapGoogleUrl(item.titleUrl) : '',
-            time: d.getTime(),
-            year: d.getFullYear(),
-            month: d.getMonth() + 1,
-            dayOfWeek: d.getDay(),
-            hour: d.getHours()
-          });
+          const r = activityItemToRecord(item);
+          if (r) records.push(r);
         }
         return records.sort((a, b) => b.time - a.time);
       }
@@ -1240,6 +1257,7 @@
           const d = new Date(Math.floor(usec / 1000));
           if (isNaN(d.getTime())) continue;
           const urlStr = item.url;
+          if (/^(chrome|chrome-extension|chrome-untrusted|about|devtools|file|edge|view-source):/i.test(urlStr) || /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(urlStr)) continue;
           let action = 'VISIT';
           let query = (item.title || '').trim();
           try {
@@ -1289,64 +1307,106 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function parseTakeoutHTML(htmlText) {
-      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-      const cells = doc.querySelectorAll('.content-cell');
-      const records = [];
-      cells.forEach(cell => {
-        const text = cell.textContent || '';
-        const link = cell.querySelector('a');
-        if (!link) return;
-        const queryRaw = link.textContent.trim();
-        const isWatch = /Watched|觀看了|观看了/i.test(text) && /youtube\.com/i.test(link.getAttribute('href') || '');
-        const isVisit = isWatch || /Visited|造訪了|访问了/i.test(text);
-        const isSearch = /Searched for|搜尋了|搜索了/i.test(text);
-        if (!isVisit && !isSearch) return;
+    // ---- Takeout HTML (MyActivity.html): works for every language, in chunks, without DOMParser ----
+    const MONTHS_EN = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 
-        // Try extracting timestamp from the last line of the cell (supports zh-TW, zh-CN & en-US Takeout HTML)
-        const lines = cell.innerHTML.split(/<br\s*\/?>/i).map(s => s.replace(/<[^>]+>/g, '').trim()).filter(Boolean);
-        let parsedDate = null;
-        for (let i = lines.length - 1; i >= 0; i--) {
-          const rawLine = lines[i].replace(/\[.*?\]/g, '').trim();
-          // Match Chinese format: e.g. 2026年12月20日 下午3:45:12 or 2026年12月20日 15:45:12
-          const zhMatch = rawLine.match(/(\d{4})年(\d{1,2})月(\d{1,2})日\s*(上午|下午)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-          if (zhMatch) {
-            let hr = parseInt(zhMatch[5], 10);
-            const ampm = zhMatch[4];
-            if (ampm === '下午' && hr < 12) hr += 12;
-            if (ampm === '上午' && hr === 12) hr = 0;
-            parsedDate = new Date(
-              parseInt(zhMatch[1], 10),
-              parseInt(zhMatch[2], 10) - 1,
-              parseInt(zhMatch[3], 10),
-              hr,
-              parseInt(zhMatch[6], 10),
-              zhMatch[7] ? parseInt(zhMatch[7], 10) : 0
-            );
-            break;
-          }
-          // Fallback: standard English/ISO Date string
-          const d = new Date(rawLine);
-          if (!isNaN(d.getTime()) && d.getFullYear() > 2005) {
-            parsedDate = d;
-            break;
-          }
-        }
-        if (!parsedDate) return;
+    function decodeEntities(str) {
+      return str.replace(/&nbsp;|&emsp;|&ensp;|&thinsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+        .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16)))
+        .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(parseInt(n, 10))).replace(/&amp;/g, '&');
+    }
 
-        records.push({
-          action: isVisit ? 'VISIT' : 'SEARCH',
-          source: /youtube\.com/i.test(link.getAttribute('href') || '') ? 'youtube' : 'search',
-          query: queryRaw,
-          url: link.getAttribute('href') || '',
-          time: parsedDate.getTime(),
-          year: parsedDate.getFullYear(),
-          month: parsedDate.getMonth() + 1,
-          dayOfWeek: parsedDate.getDay(),
-          hour: parsedDate.getHours()
-        });
+    // "Dec 20, 2026, 3:45:12 PM CST", "2026年12月20日 下午3:45:12 [台北標準時間]", "20 Dec 2026, 15:45:12 GMT+08:00" ... -> epoch ms
+    function parseTakeoutTime(raw) {
+      let t = String(raw).replace(/[\u202f\u00a0\u2009]/g, ' ').trim();
+      let offMin = null;
+      const om = t.match(/(?:GMT|UTC)\s*([+\-\u2212])\s*(\d{1,2})(?::?(\d{2}))?/i);
+      if (om) {
+        offMin = (om[1] === '+' ? 1 : -1) * (parseInt(om[2], 10) * 60 + parseInt(om[3] || '0', 10));
+        t = t.replace(om[0], ' ');
+      }
+      t = t.replace(/\[[^\]]*\]/g, ' ');
+      const tm = t.match(/(上午|下午|凌晨|早上|中午|晚上)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp]\.?[Mm]\.?)?/);
+      if (!tm) return null;
+      let h = parseInt(tm[2], 10);
+      const mi = parseInt(tm[3], 10);
+      const se = tm[4] ? parseInt(tm[4], 10) : 0;
+      const mer = (tm[1] || tm[5] || '').toLowerCase().replace(/\./g, '');
+      if (mer === '下午' || mer === '晚上' || mer === 'pm') { if (h < 12) h += 12; }
+      else if (mer === '上午' || mer === '凌晨' || mer === '早上' || mer === 'am') { if (h === 12) h = 0; }
+      else if (mer === '中午') { if (h < 11) h += 12; }
+      const datePart = t.replace(tm[0], ' ');
+      let y, mo, d;
+      let m = datePart.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日?/);
+      if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+      if (!y) { m = datePart.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/); if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; } }
+      if (!y) {
+        m = datePart.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/);
+        if (m && MONTHS_EN[m[1].slice(0, 3).toLowerCase()]) { mo = MONTHS_EN[m[1].slice(0, 3).toLowerCase()]; d = +m[2]; y = +m[3]; }
+      }
+      if (!y) {
+        m = datePart.match(/(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})/);
+        if (m && MONTHS_EN[m[2].slice(0, 3).toLowerCase()]) { d = +m[1]; mo = MONTHS_EN[m[2].slice(0, 3).toLowerCase()]; y = +m[3]; }
+      }
+      if (!y || mo < 1 || mo > 12 || d < 1 || d > 31 || y < 2000) return null;
+      // No explicit offset: the file was exported in the user's own time zone, so read it as local time.
+      return offMin !== null ? Date.UTC(y, mo - 1, d, h, mi, se) - offMin * 60000 : new Date(y, mo - 1, d, h, mi, se).getTime();
+    }
+
+    function parseTakeoutHtmlCell(seg) {
+      const cm = seg.match(/<div class="content-cell[^"]*mdl-cell--6-col[^"]*mdl-typography--body-1[^"]*">([\s\S]*?)<\/div>/);
+      if (!cm) return null;
+      const parts = cm[1].split(/<br\s*\/?>/i);
+      if (parts.length < 2) return null;
+      let ms = null;
+      for (let i = parts.length - 1; i >= 1 && ms === null; i--) ms = parseTakeoutTime(decodeEntities(parts[i].replace(/<[^>]+>/g, '')));
+      if (ms === null) return null;
+      const hm = seg.match(/<p class="mdl-typography--title">([\s\S]*?)<\/p>/);
+      const header = hm ? decodeEntities(hm[1].replace(/<[^>]+>/g, '')).trim() : '';
+      const first = parts[0];
+      const am = first.match(/<a\s[^>]*href="([^"]*)"/i);
+      const title = decodeEntities(first.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+      if (!title) return null;
+      return activityItemToRecord({
+        title,
+        titleUrl: am ? decodeEntities(am[1]) : '',
+        time: new Date(ms).toISOString(),
+        products: header ? [header] : undefined
       });
-      return records.sort((a, b) => b.time - a.time);
+    }
+
+    function makeHtmlStreamParser(onRecords) {
+      const dec = new TextDecoder('utf-8');
+      const MARK = 'class="outer-cell';
+      let buf = '';
+      function flush(final) {
+        const out = [];
+        let start = buf.indexOf(MARK);
+        if (start < 0) { buf = final ? '' : buf.slice(Math.max(0, buf.length - MARK.length)); return; }
+        for (;;) {
+          const next = buf.indexOf(MARK, start + MARK.length);
+          if (next < 0) break;
+          const r = parseTakeoutHtmlCell(buf.slice(start, next));
+          if (r) out.push(r);
+          start = next;
+        }
+        buf = buf.slice(start);
+        if (final) { const r = parseTakeoutHtmlCell(buf); if (r) out.push(r); buf = ''; }
+        if (out.length) onRecords(out);
+      }
+      return {
+        feedText(t) { buf += t; flush(false); },
+        feedBytes(b) { buf += dec.decode(b, { stream: true }); flush(false); },
+        finish() { buf += dec.decode(); flush(true); }
+      };
+    }
+
+    function parseTakeoutHTML(htmlText) {
+      const out = [];
+      const p = makeHtmlStreamParser(r => { for (let i = 0; i < r.length; i++) out.push(r[i]); });
+      p.feedText(htmlText);
+      p.finish();
+      return out.sort((a, b) => b.time - a.time);
     }
 
     // ==================== 5. PRIVACY FILTER & ANALYTICS ENGINE ====================
@@ -2747,20 +2807,7 @@
       document.getElementById('btn-close-modal').addEventListener('click', closeModal);
       modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
-      // Real Takeout File Dropzone
-      const dropzone = document.getElementById('dropzone');
-      const fileInput = document.getElementById('file-input');
-      dropzone.addEventListener('click', () => fileInput.click());
-      dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('border-[var(--accent)]'); });
-      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-[var(--accent)]'));
-      dropzone.addEventListener('drop', e => {
-        e.preventDefault();
-        dropzone.classList.remove('border-[var(--accent)]');
-        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) handleFilesUpload(e.dataTransfer.files, closeModal);
-      });
-      fileInput.addEventListener('change', e => {
-        if (e.target.files && e.target.files.length > 0) handleFilesUpload(e.target.files, closeModal);
-      });
+      setupImportUI(closeModal);
 
       // Demo switchers
       document.querySelectorAll('.demo-btn').forEach(btn => {
@@ -2783,82 +2830,343 @@
       });
     }
 
+    // ---- Streaming JSON reader: handles files of hundreds of MB without loading them as one string ----
+    function makeStreamingParser(onObjects) {
+      const dec = new TextDecoder('utf-8');
+      const stack = [];
+      let inStr = false, esc = false, capturing = false, cur = '', batch = [];
+      function feedText(text) {
+        let segStart = capturing ? 0 : -1;
+        for (let i = 0; i < text.length; i++) {
+          const c = text.charCodeAt(i);
+          if (inStr) { if (esc) esc = false; else if (c === 92) esc = true; else if (c === 34) inStr = false; continue; }
+          if (c === 34) { inStr = true; continue; }
+          if (c === 123) {
+            if (!capturing && stack.length && stack[stack.length - 1] === 91) { capturing = true; segStart = i; }
+            stack.push(123);
+          } else if (c === 91) {
+            stack.push(91);
+          } else if (c === 125 || c === 93) {
+            stack.pop();
+            if (c === 125 && capturing && stack.length && stack[stack.length - 1] === 91) {
+              cur += text.slice(segStart, i + 1);
+              capturing = false; segStart = -1;
+              try { batch.push(JSON.parse(cur)); } catch (e) {}
+              cur = '';
+              if (batch.length >= 5000) { onObjects(batch); batch = []; }
+            }
+          }
+        }
+        if (capturing) cur += text.slice(segStart);
+      }
+      return {
+        feedBytes(bytes) { feedText(dec.decode(bytes, { stream: true })); },
+        finish() { feedText(dec.decode()); if (batch.length) { onObjects(batch); batch = []; } }
+      };
+    }
+
+    function recordsFromBatch(items) {
+      if (!items.length) return [];
+      if (items[0] && items[0].time_usec !== undefined) return parseTakeoutJSON(JSON.stringify({ 'Browser History': items }));
+      return parseTakeoutJSON(JSON.stringify(items));
+    }
+
+    function streamZipEntry(entry, parser, onBytes) {
+      return new Promise((resolve, reject) => {
+        entry.internalStream('uint8array')
+          .on('data', d => { parser.feedBytes(d); if (onBytes) onBytes(d.length); })
+          .on('error', reject)
+          .on('end', resolve)
+          .resume();
+      });
+    }
+
+    const BIG_JSON_BYTES = 60 * 1024 * 1024;
+
     const tick = () => new Promise(r => setTimeout(r, 0));
 
-    async function readZip(zip, collected, parsedFiles, skipped, depth) {
+    // ==================== IMPORT QUEUE, PROGRESS & REPORT ====================
+    const importCtl = { files: [], running: false };
+    const tt = (zh, en) => (state.lang === 'en' ? en : zh);
+    const byId = id => document.getElementById(id);
+    const fmtSize = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+    const HUGE_FILE = 1024 * 1024 * 1024;
+
+    const ACTIVITY_RE = /(my ?activity|我的活動|我的活动|マイ ?アクティビティ|내 활동|mi actividad|meine aktivit|mon activit)/i;
+    const HISTORY_WORD = '(history|記錄|紀錄|记录|履歴|기록|verlauf|historial|historique)';
+    function isRelevantEntry(ep, depth) {
+      if (ep.endsWith('.zip')) return depth < 2;
+      if (!/\.(json|html?)$/.test(ep)) return false;
+      if (/archive_browser|封存_總覽|封存_总览|archive_overview|アーカイブ/i.test(ep)) return false; // Google's index page, no data
+      if (ACTIVITY_RE.test(ep)) return true;
+      if (new RegExp('(^|/)chrome/[^/]*' + HISTORY_WORD + '[^/]*\\.json$', 'i').test(ep)) return true;
+      if (new RegExp('(^|/)youtube[^/]*/(?:[^/]*/)*[^/]*' + HISTORY_WORD + '[^/]*\\.(json|html?)$', 'i').test(ep)) return true;
+      return /(browserhistory|history|watch-history|search-history)\.(json|html?)$/.test(ep);
+    }
+
+    function renderQueue() {
+      const box = byId('import-queue');
+      const list = byId('queue-list');
+      const files = importCtl.files;
+      if (!files.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      list.innerHTML = files.map((f, i) => `
+        <div class="flex items-center justify-between gap-2 elevated rounded-lg px-2.5 py-1.5 border border-[var(--border-color)]">
+          <div class="min-w-0">
+            <div class="truncate font-semibold text-[var(--text-main)]">${escapeHtml(f.name)}</div>
+            ${f.size > HUGE_FILE ? `<div class="text-amber-400">${tt('⚠ 檔案很大，手機很可能讀不了。建議改用只選「搜尋」的小檔案重新匯出。', '⚠ Very large file; a phone will likely fail to read it. Re-export with Search only.')}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-2 shrink-0"><span>${fmtSize(f.size)}</span><button data-remove-file="${i}" class="px-1.5 text-muted hover:text-white" aria-label="remove">✕</button></div>
+        </div>`).join('');
+      byId('btn-start-import').textContent = tt(`確認，開始讀取（${files.length} 個檔案，共 ${fmtSize(files.reduce((a, f) => a + f.size, 0))}）`, `Confirm and start reading (${files.length} file${files.length > 1 ? 's' : ''}, ${fmtSize(files.reduce((a, f) => a + f.size, 0))})`);
+      byId('btn-clear-queue').textContent = tt('清除', 'Clear');
+      byId('btn-start-import').disabled = importCtl.running;
+    }
+
+    function queueFiles(fileList) {
+      if (importCtl.running) return;
+      for (const f of Array.from(fileList)) {
+        if (!importCtl.files.some(x => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified)) importCtl.files.push(f);
+      }
+      byId('import-report').classList.add('hidden');
+      byId('import-progress').classList.add('hidden');
+      renderQueue();
+    }
+
+    let lastPaint = 0;
+    function setProgress(frac, label, detail) {
+      const now = Date.now();
+      if (frac !== 1 && now - lastPaint < 80) return;
+      lastPaint = now;
+      const bar = byId('progress-bar');
+      if (frac === null) {
+        bar.style.width = '30%'; bar.classList.add('animate-pulse');
+        byId('progress-pct').textContent = '';
+      } else {
+        const pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
+        bar.style.width = pct + '%'; bar.classList.remove('animate-pulse');
+        byId('progress-pct').textContent = pct + '%';
+      }
+      if (label !== undefined) byId('progress-label').textContent = label;
+      if (detail !== undefined) byId('progress-detail').textContent = detail;
+    }
+
+    function explainError(err, file) {
+      const m = String((err && err.message) || err);
+      let hint;
+      if (m === 'UNSUPPORTED') hint = tt('不支援這種檔案。請選 Takeout 下載的 .zip，或裡面的 MyActivity.json / History.json / MyActivity.html。', 'Unsupported file. Choose the .zip from Takeout, or MyActivity.json / History.json / MyActivity.html inside it.');
+      else if (/corrupt|end of data|central directory|signature|not a valid zip|zip file/i.test(m)) hint = tt('這個壓縮檔打不開，可能下載不完整或已損毀。請重新下載後再試。', 'This zip cannot be opened. The download may be incomplete or damaged; download it again.');
+      else if (err instanceof RangeError || /allocation|memory|out of/i.test(m)) hint = tt('記憶體不足，裝置讀不了這麼大的檔案。請重新匯出只選「搜尋」（和 YouTube／Chrome 記錄）的小檔案。', 'Out of memory: this device cannot read such a large file. Re-export with only Search (and YouTube / Chrome history).');
+      else if (/JSON/i.test(m)) hint = tt('檔案內容無法讀取。請確認是 Google Takeout 的活動紀錄檔（HTML 或 JSON 都可以）。', 'The file could not be read. Make sure it is a Google Takeout activity file (HTML or JSON both work).');
+      else hint = m;
+      if (file.size > HUGE_FILE) hint += ' ' + tt('（這個檔案超過 1 GB，很可能是匯出時勾到太多項目。）', '(This file is over 1 GB; too many items were probably ticked in the export.)');
+      return hint;
+    }
+
+    async function processZip(zip, depth, ctx) {
       const entries = Object.values(zip.files).filter(f => !f.dir);
-      for (const entry of entries) {
+      if (depth === 0) ctx.info.entryNames = entries.map(e => e.name).slice(0, 6);
+      const rel = entries.filter(e => isRelevantEntry(e.name.toLowerCase(), depth));
+      if (depth === 0) ctx.info.relevant = rel.length;
+      const sizeOf = e => (e._data && e._data.uncompressedSize) || 1;
+      const totalRel = rel.reduce((a, e) => a + sizeOf(e), 0) || 1;
+      let doneRel = 0;
+      for (const entry of rel) {
         const ep = entry.name.toLowerCase();
         const base = entry.name.split('/').pop();
+        const sz = sizeOf(entry);
+        const before = ctx.collected.length;
+        const prog = extra => ctx.onProg(0.05 + 0.95 * Math.min(1, (doneRel + extra) / totalRel), `${base}：${ctx.collected.length.toLocaleString()} ${tt('筆已讀到', 'records found')}`);
         try {
-          if (ep.endsWith('.zip') && depth < 2) {
+          if (ep.endsWith('.zip')) {
             const inner = await JSZip.loadAsync(await entry.async('uint8array'));
-            await readZip(inner, collected, parsedFiles, skipped, depth + 1);
-          } else if (/(myactivity|browserhistory|history)\.json$/.test(ep)) {
-            const recs = parseTakeoutJSON(await entry.async('string'));
-            if (recs.length > 0) { pushAll(collected, recs); parsedFiles.push(base); }
-          } else if (ep.endsWith('myactivity.html') || /(watch|search)-history\.html$/.test(ep)) {
-            const recs = parseTakeoutHTML(await entry.async('string'));
-            if (recs.length > 0) { pushAll(collected, recs); parsedFiles.push(base); }
+            await processZip(inner, depth + 1, ctx);
+          } else if (ep.endsWith('.json')) {
+            if (sz > BIG_JSON_BYTES) {
+              let read = 0;
+              const sp = makeStreamingParser(items => pushAll(ctx.collected, recordsFromBatch(items)));
+              await streamZipEntry(entry, sp, n => { read += n; prog(read); });
+              sp.finish();
+            } else {
+              pushAll(ctx.collected, parseTakeoutJSON(await entry.async('string')));
+            }
+          } else {
+            if (sz > BIG_JSON_BYTES) {
+              let read = 0;
+              const hp = makeHtmlStreamParser(recs => pushAll(ctx.collected, recs));
+              await streamZipEntry(entry, hp, n => { read += n; prog(read); });
+              hp.finish();
+            } else {
+              pushAll(ctx.collected, parseTakeoutHTML(await entry.async('string')));
+            }
           }
-        } catch (e) {
-          // Not a search/Chrome file (e.g. another product's history.json): ignore quietly but count it
-          skipped.count++;
+          if (ctx.collected.length === before && !ep.endsWith('.zip')) ctx.info.notes.push(`${base}：${tt('找到這個檔案，但裡面沒有可讀的搜尋或瀏覽紀錄（可能活動紀錄已關閉或被刪除）', 'file found, but it contains no readable search/browsing records (activity may be turned off or deleted)')}`);
+        } catch (err) {
+          ctx.info.notes.push(`${base}：${explainError(err, ctx.file)}`);
         }
+        doneRel += sz;
+        prog(0);
         await tick();
       }
     }
 
-    async function handleFilesUpload(fileList, closeModal) {
-      const mergeMode = document.getElementById('chk-merge-mode').checked && !state.isDemo;
-      const collected = [];
-      const parsedFiles = [];
-      const skipped = { count: 0 };
-      const en = state.lang === 'en';
-
-      try {
-        for (const file of Array.from(fileList)) {
-          const fname = file.name.toLowerCase();
-          showToast(en ? `Reading ${file.name}...` : `正在本地讀取 ${file.name}...`);
-          await tick();
-          if (fname.endsWith('.zip')) {
-            if (!window.JSZip) throw new Error('JSZip 套件尚未載入完成，請稍後再試。');
-            const zip = await JSZip.loadAsync(file);
-            await readZip(zip, collected, parsedFiles, skipped, 0);
-          } else if (fname.endsWith('.json')) {
-            pushAll(collected, parseTakeoutJSON(await file.text()));
-            parsedFiles.push(file.name);
-          } else if (fname.endsWith('.html') || fname.endsWith('.htm')) {
-            pushAll(collected, parseTakeoutHTML(await file.text()));
-            parsedFiles.push(file.name);
+    async function readOneFile(file, collected, info, onProg) {
+      const name = file.name.toLowerCase();
+      const ctx = { file, collected, info, onProg };
+      if (name.endsWith('.zip')) {
+        if (!window.JSZip) throw new Error('JSZip 套件尚未載入完成，請稍後再試。');
+        onProg(null, tt(`正在開啟 ${file.name}`, `Opening ${file.name}`), tt('大檔案需要比較久，畫面可能暫時不動，請不要關閉頁面…', 'Large files take a while; the screen may pause. Please keep this page open…'));
+        await tick();
+        const zip = await JSZip.loadAsync(file);
+        await processZip(zip, 0, ctx);
+      } else if (name.endsWith('.json')) {
+        if (file.size > BIG_JSON_BYTES && file.stream) {
+          const sp = makeStreamingParser(items => pushAll(collected, recordsFromBatch(items)));
+          const reader = file.stream().getReader();
+          let read = 0;
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            sp.feedBytes(value); read += value.length;
+            onProg(read / file.size, file.name, `${collected.length.toLocaleString()} ${tt('筆已讀到', 'records found')}`);
           }
+          sp.finish();
+        } else {
+          pushAll(collected, parseTakeoutJSON(await file.text()));
         }
-
-        if (collected.length === 0) {
-          showToast(en
-            ? 'No readable Search/Chrome activity records found in the uploaded file(s).'
-            : '檔案中未偵測到可讀取的搜尋或 Chrome 紀錄，請確認是否為 Google Takeout 壓縮包或 MyActivity 檔。');
-          return;
+      } else if (name.endsWith('.html') || name.endsWith('.htm')) {
+        if (file.size > BIG_JSON_BYTES && file.stream) {
+          const hp = makeHtmlStreamParser(recs => pushAll(collected, recs));
+          const reader = file.stream().getReader();
+          let read = 0;
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            hp.feedBytes(value); read += value.length;
+            onProg(read / file.size, file.name, `${collected.length.toLocaleString()} ${tt('筆已讀到', 'records found')}`);
+          }
+          hp.finish();
+        } else {
+          pushAll(collected, parseTakeoutHTML(await file.text()));
         }
-
-        const combined = mergeMode ? state.rawRecords.concat(collected) : collected;
-        state.rawRecords = deduplicateRecords(combined);
-        state.isDemo = false;
-        const uniqueNames = Array.from(new Set(parsedFiles)).slice(0, 3).join(', ');
-        state.sourceLabel = mergeMode
-          ? `已合併 ${state.rawRecords.length.toLocaleString()} 筆（+${uniqueNames}）`
-          : `已載入個人紀錄：${uniqueNames}`;
-        state.filters.year = 'ALL';
-        state.filters.logPage = 1;
-        document.getElementById('demo-banner').classList.add('hidden');
-        renderAll();
-        closeModal();
-        showToast(en
-          ? `Loaded ${state.rawRecords.length.toLocaleString()} deduplicated records!`
-          : `成功匯入並去重，共 ${state.rawRecords.length.toLocaleString()} 筆完整個人紀錄！`);
-      } catch (err) {
-        showToast((en ? 'Parse error: ' : '解析失敗：') + err.message);
+      } else {
+        throw new Error('UNSUPPORTED');
       }
+    }
+
+    function renderReport(report, summary) {
+      const box = byId('import-report');
+      const icon = r => r.status === 'ok' ? '✅' : (r.status === 'empty' ? '⚠️' : '❌');
+      const rows = report.map(r => `
+        <div class="elevated rounded-lg border border-[var(--border-color)] p-2.5 space-y-1">
+          <div class="flex items-center justify-between gap-2"><span class="font-semibold text-[var(--text-main)] truncate">${icon(r)} ${escapeHtml(r.name)}</span><span class="shrink-0">${fmtSize(r.size)}</span></div>
+          <div>${r.status === 'ok' ? tt(`讀到 ${r.count.toLocaleString()} 筆`, `${r.count.toLocaleString()} records read`) : (r.status === 'empty' ? tt('這個檔案沒有讀到任何紀錄', 'No records could be read from this file') : tt('讀取失敗', 'Failed to read'))}</div>
+          ${r.error ? `<div class="text-rose-400">${escapeHtml(r.error)}</div>` : ''}
+          ${r.notes.map(n => `<div class="text-amber-400">${escapeHtml(n)}</div>`).join('')}
+          ${r.status !== 'ok' && r.entryNames && r.entryNames.length ? `<div>${tt('壓縮檔裡有：', 'Inside the zip: ')}${r.entryNames.map(escapeHtml).join('、')}${r.entryNames.length >= 6 ? '…' : ''}</div>` : ''}
+          ${r.status === 'empty' && r.relevant === 0 ? `<div class="text-amber-400">${tt('壓縮檔裡找不到「我的活動」或 Chrome 瀏覽記錄。匯出時可能沒勾到「我的活動」，請照上方清單重新匯出。', 'No My Activity or Chrome history found in this zip. It may not have been ticked. Re-export following the list above.')}</div>` : ''}
+        </div>`).join('');
+      box.innerHTML = summary + rows;
+      box.classList.remove('hidden');
+    }
+
+    async function runImport(closeModal) {
+      if (importCtl.running || !importCtl.files.length) return;
+      importCtl.running = true;
+      const files = importCtl.files.slice();
+      const mergeMode = byId('chk-merge-mode').checked && !state.isDemo;
+      const collected = [];
+      const report = [];
+      const totalBytes = files.reduce((a, f) => a + f.size, 0) || 1;
+      let doneBytes = 0;
+      byId('import-progress').classList.remove('hidden');
+      byId('import-report').classList.add('hidden');
+      renderQueue();
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const info = { name: file.name, size: file.size, status: 'ok', count: 0, notes: [], entryNames: [], relevant: -1 };
+        const before = collected.length;
+        const frac = f => (doneBytes + file.size * (f === null ? 0.02 : f)) / totalBytes;
+        const label = tt(`第 ${i + 1} / ${files.length} 個檔案：${file.name}`, `File ${i + 1} / ${files.length}: ${file.name}`);
+        try {
+          await readOneFile(file, collected, info, (f, l, d) => setProgress(f === null ? null : frac(f), l || label, d));
+        } catch (err) {
+          info.status = 'error';
+          info.error = explainError(err, file);
+        }
+        info.count = collected.length - before;
+        if (info.status === 'ok' && info.count === 0) info.status = 'empty';
+        report.push(info);
+        doneBytes += file.size;
+        setProgress(doneBytes / totalBytes, label, '');
+        await tick();
+      }
+      importCtl.running = false;
+
+      if (collected.length === 0) {
+        setProgress(1, tt('沒有讀到任何紀錄', 'No records were read'), '');
+        renderReport(report, `<div class="rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-300 p-2.5 space-y-1">
+          <div class="font-bold">${tt('讀不出任何搜尋或瀏覽紀錄', 'Could not read any search or browsing records')}</div>
+          <div>${tt('請檢查：① 匯出時有勾「我的活動」→「搜尋」（或 Chrome →「瀏覽記錄」）；② 格式 HTML 或 JSON 都可以；③ 檔案不要是 GB 等級；④ 檔案有完整下載。看下面每個檔案的說明。', 'Please check: 1) My Activity → Search (or Chrome → BrowserHistory) was ticked; 2) the format is HTML or JSON (both work); 3) the file is not GB-sized; 4) the download is complete. See each file\'s note below.')}</div></div>`);
+        renderQueue();
+        return;
+      }
+
+      state.rawRecords = deduplicateRecords(mergeMode ? state.rawRecords.concat(collected) : collected);
+      state.isDemo = false;
+      const names = report.filter(r => r.count > 0).map(r => r.name).slice(0, 3).join(', ');
+      state.sourceLabel = mergeMode ? `已合併 ${state.rawRecords.length.toLocaleString()} 筆（+${names}）` : `已載入個人紀錄：${names}`;
+      state.filters.year = 'ALL';
+      state.filters.logPage = 1;
+      byId('demo-banner').classList.add('hidden');
+      setProgress(1, tt('讀取完成', 'Done'), '');
+      await tick();
+      renderAll();
+      const failed = report.filter(r => r.status !== 'ok').length;
+      renderReport(report, `<div class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 p-2.5 space-y-2">
+          <div class="font-bold">${tt(`成功載入 ${state.rawRecords.length.toLocaleString()} 筆紀錄`, `Loaded ${state.rawRecords.length.toLocaleString()} records`)}${state.lastDedupRemoved ? tt(`（已去除 ${state.lastDedupRemoved.toLocaleString()} 筆重複）`, ` (${state.lastDedupRemoved.toLocaleString()} duplicates removed)`) : ''}</div>
+          ${failed ? `<div class="text-amber-300">${tt(`有 ${failed} 個檔案沒讀到紀錄，詳情在下方。`, `${failed} file(s) yielded nothing; details below.`)}</div>` : ''}
+          <button id="btn-import-done" class="btn-primary w-full py-2.5 rounded-xl text-xs">${tt('完成，查看儀表板', 'Done, view the dashboard')}</button></div>`);
+      importCtl.files = [];
+      renderQueue();
+    }
+
+    function setupImportUI(closeModal) {
+      const dropzone = byId('dropzone');
+      const fileInput = byId('file-input');
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('border-[var(--accent)]'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-[var(--accent)]'));
+      dropzone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropzone.classList.remove('border-[var(--accent)]');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) queueFiles(e.dataTransfer.files);
+      });
+      fileInput.addEventListener('change', e => {
+        if (e.target.files && e.target.files.length > 0) queueFiles(e.target.files);
+        fileInput.value = '';
+      });
+      byId('queue-list').addEventListener('click', e => {
+        const b = e.target.closest('[data-remove-file]');
+        if (!b || importCtl.running) return;
+        importCtl.files.splice(Number(b.dataset.removeFile), 1);
+        renderQueue();
+      });
+      byId('btn-start-import').addEventListener('click', () => runImport(closeModal));
+      byId('btn-clear-queue').addEventListener('click', () => {
+        if (importCtl.running) return;
+        importCtl.files = [];
+        byId('import-progress').classList.add('hidden');
+        byId('import-report').classList.add('hidden');
+        renderQueue();
+      });
+      byId('import-report').addEventListener('click', e => {
+        if (e.target.closest('#btn-import-done')) {
+          byId('import-progress').classList.add('hidden');
+          byId('import-report').classList.add('hidden');
+          closeModal();
+        }
+      });
     }
 
     // ==================== 11. BOOTSTRAP ====================
@@ -2875,6 +3183,27 @@
       renderStudioControls();
       initEvents();
       renderAll();
+
+      // Import window: optional products (YouTube inside My Activity, separate Chrome export)
+      const syncOpt = (opt, on) => {
+        document.querySelectorAll(`[data-opt-chk="${opt}"]`).forEach(c => { c.checked = on; });
+        document.querySelectorAll(`[data-opt-show="${opt}"]`).forEach(el => el.classList.toggle('hidden', !on));
+      };
+      document.addEventListener('change', e => {
+        const c = e.target.closest && e.target.closest('[data-opt-chk]');
+        if (c) syncOpt(c.dataset.optChk, c.checked);
+      });
+      syncOpt('yt', false);
+      syncOpt('chrome', false);
+      // Account selector: adds ?authuser=N so Google opens the chosen account
+      document.addEventListener('change', e => {
+        const sel = e.target.closest && e.target.closest('[data-authuser]');
+        if (!sel) return;
+        document.querySelectorAll('[data-authuser]').forEach(x => { x.value = sel.value; });
+        document.querySelectorAll('[data-takeout-base]').forEach(a => {
+          a.href = a.dataset.takeoutBase + (sel.value !== '' ? '?authuser=' + sel.value : '');
+        });
+      });
 
     });
   </script>
