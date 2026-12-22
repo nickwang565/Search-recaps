@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SearchRecap Studio — 個人化搜尋紀錄回顧與角色分析儀表板</title>
+  <meta name="description" content="匯入你的 Google 搜尋、YouTube 與 Chrome 紀錄，看見自己的年度搜尋回顧。資料只在你的瀏覽器裡處理，不會上傳。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SearchRecap：你的年度搜尋回顧" />
+  <meta property="og:description" content="匯入 Google 匯出檔，看你的搜尋、YouTube 與瀏覽習慣。資料只在你的瀏覽器處理，不會上傳。" />
+  <meta property="og:image" content="https://nickwang565.github.io/Search-recaps/og-image.png" />
+  <meta property="og:url" content="https://nickwang565.github.io/Search-recaps/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://nickwang565.github.io/Search-recaps/og-image.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="theme-color" content="#070b14" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -160,8 +172,19 @@
         </button>
       </div>
 
-      <div class="text-[11px] text-muted pt-2 border-t border-[var(--border-color)]">
-        🔒 100% 本地瀏覽器運算，進入後隨時可在右上角切換語言 · Runs locally in your browser
+      <div id="resume-box" class="hidden card p-3.5 text-left space-y-2 border-[var(--accent)]/40">
+        <div class="text-xs font-bold accent-text">歡迎回來 · Welcome back</div>
+        <div id="resume-info" class="text-[11px] text-muted"></div>
+        <div class="flex gap-2">
+          <button id="btn-resume" class="btn-primary flex-1 py-2.5 rounded-xl text-xs">載入上次的紀錄 · Load last records</button>
+          <button id="btn-forget" class="elevated border border-[var(--border-color)] px-3 py-2.5 rounded-xl text-xs font-bold">刪除 · Delete</button>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-muted pt-2 border-t border-[var(--border-color)] space-y-1 text-left">
+        <div>🔒 你的檔案只會在這台裝置的瀏覽器裡讀取，<b>不會上傳到任何伺服器</b>，我們也看不到你的紀錄。</div>
+        <div>🔒 Your files are read only inside this browser. <b>Nothing is uploaded</b>; we never see your records.</div>
+        <div>進入後隨時可在右上角切換語言 · Switch language anytime at the top right</div>
       </div>
     </div>
   </div>
@@ -266,6 +289,7 @@
               <option value="VISIT">僅看點進文章/網頁/看過的影片</option>
             </select>
           </div>
+          <span id="other-excluded-pill" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold elevated border border-[var(--border-color)] text-muted"></span>
           <span id="privacy-active-pill" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
             <span id="privacy-pill-text">隱私過濾啟用中</span>
@@ -686,6 +710,13 @@
             <div>
               <label class="block text-xs text-muted mb-1.5">一鍵過濾敏感類別</label>
               <div id="preset-privacy-toggles" class="flex flex-wrap gap-2"></div>
+              <div id="filter-report" class="mt-3"></div>
+            </div>
+
+            <!-- Category tuning -->
+            <div>
+              <label class="block text-xs text-muted mb-1.5" data-en="Fine-tune categories">分類微調（把「其他」裡的東西歸到你認為的分類）</label>
+              <div id="cat-tune"></div>
             </div>
 
             <!-- Custom Blacklist Keywords -->
@@ -728,6 +759,31 @@
     </section>
   </main>
 
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-[11px] text-muted flex flex-wrap items-center justify-between gap-2">
+    <span data-en="Your records are processed only in this browser and are never uploaded.">你的紀錄只在這個瀏覽器處理，不會上傳。</span>
+    <button id="btn-open-feedback" class="underline" data-en="Report a problem">回報問題</button>
+  </footer>
+
+  <div id="feedback-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="card w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <div class="font-bold text-sm" id="fb-title">回報問題</div>
+        <button id="btn-close-feedback" class="elevated border border-[var(--border-color)] px-2.5 py-1 rounded-lg" aria-label="close">✕</button>
+      </div>
+      <div id="fb-intro" class="text-muted leading-relaxed"></div>
+      <textarea id="fb-note" rows="3" class="w-full elevated border border-[var(--border-color)] rounded-xl p-2.5 text-xs" placeholder=""></textarea>
+      <div>
+        <div class="font-bold mb-1" id="fb-diag-label"></div>
+        <textarea id="fb-diag" rows="9" class="w-full elevated border border-[var(--border-color)] rounded-xl p-2.5 text-[11px] font-mono"></textarea>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-fb-copy" class="btn-primary px-3 py-2 rounded-xl"></button>
+        <a id="btn-fb-github" target="_blank" rel="noopener" class="elevated border border-[var(--border-color)] px-3 py-2 rounded-xl font-semibold"></a>
+        <a id="btn-fb-form" target="_blank" rel="noopener" class="hidden elevated border border-[var(--border-color)] px-3 py-2 rounded-xl font-semibold"></a>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: ACCOUNT SYNC & DATA IMPORT ==================== -->
   <div id="connect-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="card w-full max-w-2xl max-h-[90vh] overflow-y-auto scrollbar-thin p-6 relative animate-in">
@@ -767,6 +823,11 @@
               <div id="progress-detail" class="break-words"></div>
             </div>
             <div id="import-report" class="hidden text-[11px] space-y-2 mb-3"></div>
+            <label class="flex items-start gap-2 text-[11px] text-muted mb-2.5 cursor-pointer select-none">
+              <input id="chk-remember" type="checkbox" checked class="accent-sky-400 mt-0.5" />
+              <span data-en="Remember the result on this device so next time you do not need to import again (stored only in this browser; do not use on a shared computer)">在這台裝置記住結果，下次不用重新匯入（只存在這個瀏覽器，公用電腦請取消勾選）</span>
+            </label>
+            <button id="btn-forget-modal" type="button" class="hidden text-[11px] underline text-muted mb-2.5" data-en="Delete the records saved on this device">刪除這台裝置上已儲存的紀錄</button>
             <label class="flex items-center gap-2 text-[11px] text-muted mb-2.5 cursor-pointer select-none">
               <input id="chk-merge-mode" type="checkbox" class="accent-sky-400" />
               <span data-en="Merge mode (add new files to the current records and remove duplicates, e.g. to combine accounts or add Chrome history)">追加合併模式（將新檔案合併進目前紀錄並自動去重，適合補齊多帳號或 Chrome 紀錄）</span>
@@ -854,15 +915,112 @@
   <script>
     // ==================== 1. CONFIGURATION & TAXONOMY ====================
     const CATEGORIES = [
-      { id: 'life', name: '美食與生活日常', icon: '🍜', color: '#fbbf24', keywords: ['拉麵', '咖啡', '餐廳', '美食', '食譜', '甜點', '宵夜', '早午餐', '手搖', '超市', '穿搭', '美妝', '保養', '寵物', '貓', '狗', '居家', '收納', '租屋', '家電', '氣炸鍋', '洗碗機', '咖啡廳', '料理', '晚餐', '火鍋'] },
-      { id: 'travel', name: '旅遊與交通探索', icon: '✈️', color: '#34d399', keywords: ['日本', '東京', '大阪', '京都', '韓國', '首爾', '歐洲', '瑞士', '台南', '花蓮', '露營', '機票', '飯店', '住宿', '景點', '行程', '高鐵', '台鐵', '公車', '捷運', '路線', '地圖', '自由行', '護照', '行李', '租車'] },
-      { id: 'entertainment', name: '影劇、音樂與遊戲', icon: '🎬', color: '#e879f9', keywords: ['電影', '影評', 'netflix', 'disney', '韓劇', '日劇', '美劇', '演唱會', '音樂祭', 'spotify', 'youtube', 'podcast', '歌詞', '動畫', '動漫', '漫畫', '遊戲', 'switch', 'ps5', 'steam', '攻略', '樂團', '追劇'] },
-      { id: 'work_tech', name: '職場、科技與數位工具', icon: '💻', color: '#38bdf8', keywords: ['excel', 'powerpoint', '簡報', 'notion', 'ai', 'gemini', 'chatgpt', 'python', '程式', 'api', 'github', '報錯', 'error', 'iphone', 'macbook', '筆電', '耳機', '相機', 'wifi', '履歷', '面試', '簡報模板', '快捷鍵', '效率'] },
-      { id: 'learning', name: '學習、語言與知識', icon: '📚', color: '#818cf8', keywords: ['英文', '日文', '韓文', '多益', 'toeic', 'jlpt', '單字', '文法', '考照', '駕照', '原理', '歷史', '科普', '書籍', '讀書心得', '為什麼', '教學', '維基', 'wikipedia', '公式', '論文', '課程'] },
-      { id: 'wellness', name: '運動、健身與步調', icon: '🏃', color: '#f472b6', keywords: ['慢跑', '跑步', '重訓', '健身', '瑜珈', '伸展', '登山', '步道', '單車', '游泳', '熱量', '蛋白質', '減脂', '睡眠', '冥想', '馬拉松', '跑鞋', '運動'] },
-      { id: 'finance_shop', name: '理財與消費決策', icon: '📈', color: '#fb923c', keywords: ['股票', 'etf', '美股', '0050', '定期定額', '匯率', '日幣', '信用卡', '回饋', '活存', '報稅', '記帳', '投資', '基金', '比價', '開箱', '評價', 'ptt', 'dcard'] },
+      { id: 'life', name: '美食與生活日常', icon: '🍜', color: '#fbbf24', keywords: ['拉麵','咖啡','餐廳','美食','食譜','甜點','宵夜','早午餐','手搖','超市','穿搭','美妝','保養','寵物','貓','狗','居家','收納','家電','氣炸鍋','洗碗機','咖啡廳','料理','晚餐','午餐','早餐','火鍋','燒肉','牛排','壽司','小吃','夜市','便當','麵包','蛋糕','烘焙','滷肉','餃子','好吃','菜單','外送','foodpanda','ubereats','星巴克','路易莎','麥當勞','手沖','珍珠奶茶','飲料','雞肉','豬肉','牛肉','海鮮','雞蛋','炒飯','泡麵','怎麼煮','做法','髮型','剪髮','染髮','美甲','香水','口紅','粉底','防曬','洗面乳','面膜','護膚','化妝','外套','洋裝','包包','recipe','restaurant','cafe','coffee','food','貓咪','狗狗','飼料','貓砂','植物','盆栽','園藝','洗衣','蟑螂','家具','沙發','床墊','窗簾','ikea','咖啡豆','茶葉','啤酒','紅酒','威士忌','禮物','母親節','情人節','聖誕節','生日'] },
+      { id: 'travel', name: '旅遊與交通探索', icon: '✈️', color: '#34d399', keywords: ['日本','東京','大阪','京都','北海道','沖繩','韓國','首爾','釜山','泰國','曼谷','新加坡','香港','澳門','越南','歐洲','瑞士','巴黎','倫敦','美國','紐約','台南','台中','高雄','花蓮','台東','墾丁','宜蘭','日月潭','阿里山','九份','貓空','露營','機票','飯店','酒店','民宿','住宿','景點','行程','高鐵','台鐵','火車','客運','公車','捷運','路線','自由行','護照','簽證','行李','租車','航班','機場','航空','長榮','華航','虎航','免稅','旅遊','旅行','出國','海外','tour','travel','hotel','flight','airbnb','booking','agoda','klook','kkday','youbike','ubike','登機','入境','落地簽','雪場','滑雪','海邊','海灘','夜景','親子景點'] },
+      { id: 'entertainment', name: '影劇、音樂與遊戲', icon: '🎬', color: '#e879f9', keywords: ['電影','影評','netflix','disney','韓劇','日劇','美劇','陸劇','演唱會','音樂祭','spotify','youtube','podcast','歌詞','動畫','動漫','漫畫','小說','遊戲','switch','ps5','steam','攻略','樂團','追劇','mv','綜藝','實況','twitch','直播','新歌','專輯','歌手','偶像','演員','預告','票房','上映','戲院','影城','原神','lol','英雄聯盟','傳說對決','寶可夢','手遊','minecraft','roblox','valorant','apex','cosplay','vtuber','hololive','bilibili','kkbox','電影票','劇情','結局','第二季','season','episode','ost','原聲帶','lyrics','music video','official video','trailer','anime','manga','game','gameplay','walkthrough','遊戲王','卡牌','桌遊','盲盒','扭蛋'] },
+      { id: 'work_tech', name: '職場、科技與數位工具', icon: '💻', color: '#38bdf8', keywords: ['excel','powerpoint','簡報','notion','ai','gemini','chatgpt','claude','copilot','midjourney','openai','prompt','提示詞','python','java','javascript','程式','程式碼','api','github','報錯','error','iphone','android','macbook','筆電','電腦','耳機','相機','wifi','履歷','面試','求職','工作','104','1111','快捷鍵','效率','word','docx','pdf','vpn','chrome','windows','linux','mac','ios','app','軟體','更新','驅動','藍牙','螢幕','鍵盤','滑鼠','顯卡','cpu','gpu','ram','ssd','路由器','印表機','手機','平板','airpods','pixel','samsung','三星','小米','華為','asus','華碩','acer','sony','canon','設定','安裝','下載','google drive','google docs','sheets','表單','vlookup','sql','css','html','react','docker','git','bug','debug','stackoverflow','stack overflow','勞基法','特休','加班','離職','資遣','年終','請假','職涯','自傳','linkedin','出差','簡報模板','canva','figma','photoshop','ps','lightroom','premiere','剪輯','capcut','設計'] },
+      { id: 'learning', name: '學習、語言與知識', icon: '📚', color: '#818cf8', keywords: ['英文','日文','韓文','多益','toeic','jlpt','ielts','雅思','托福','toefl','單字','文法','考照','駕照','原理','歷史','科普','書籍','讀書心得','為什麼','教學','維基','wikipedia','公式','論文','課程','學測','指考','分科測驗','大學','研究所','碩士','博士','獎學金','留學','選課','作業','報告','成績','期中','期末','考試','考古題','解答','國文','數學','物理','化學','生物','地理','公民','微積分','線性代數','統計','定義','意思','什麼意思','差別','英文怎麼說','日文怎麼說','翻成','例句','同義詞','發音','duolingo','coursera','udemy','hahow','khan','dictionary','meaning','definition','synonym','grammar','vocabulary','lecture','course','tutorial','學習','讀書','筆記','證照','國考','公職','教甄','補習','線上課程','ted'] },
+      { id: 'wellness', name: '運動、健身與步調', icon: '🏃', color: '#f472b6', keywords: ['慢跑','跑步','重訓','健身','瑜珈','伸展','登山','步道','單車','游泳','熱量','蛋白質','減脂','增肌','睡眠','冥想','馬拉松','跑鞋','運動','體脂','深蹲','硬舉','臥推','核心','皮拉提斯','有氧','間歇','健走','爬山','騎車','自行車','路跑','三鐵','bmi','卡路里','營養','維他命','保健','益生菌','乳清','fitness','workout','gym','yoga','running','marathon','strava','garmin','apple watch','腰痛','肩頸','痠痛','放鬆','舒壓'] },
+      { id: 'finance_shop', name: '理財與金融', icon: '📈', color: '#fb923c', keywords: ['股票','etf','美股','0050','0056','定期定額','匯率','日幣','美金','信用卡','回饋','活存','定存','記帳','投資','基金','理財','保險','退休金','勞退','債券','股息','殖利率','台積電','大盤','加密','比特幣','bitcoin','crypto','btc','eth','tradingview','cmoney','證券','券商','開戶','匯款','轉帳','利率','房貸','稅','綜所稅','所得稅','發票','統一發票','對獎','stock','invest','finance','mortgage','tax','dividend'] },
+      { id: 'shopping', name: '網購與比價', icon: '🛒', color: '#2dd4bf', keywords: ['蝦皮','shopee','momo','pchome','淘寶','taobao','amazon','露天','博客來','costco','好市多','coupang','酷澎','優惠','折扣','特價','折價券','優惠碼','coupon','比價','開箱','評價','評測','好用嗎','值得買','哪個牌子','規格','價格','多少錢','團購','雙11','雙十一','黑五','週年慶','預購','代購','運費','退貨','運動鞋','nike','adidas','uniqlo','zara','muji','無印良品','review','price','deal','sale','buy','vs','比較','開箱文','二手','carousell','便宜'] },
+      { id: 'news', name: '新聞與時事', icon: '📰', color: '#a3e635', keywords: ['新聞','選舉','投票','總統','立法院','立委','颱風','地震','停班停課','颱風假','天災','災情','車禍','火災','詐騙','爆料','頭條','政策','法案','公投','罷免','疫情','確診','烏克蘭','俄羅斯','以色列','巴勒斯坦','中國','兩岸','川普','拜登','經濟','通膨','升息','缺水','缺電','停電','限電','寒流','空汙','空氣品質','氣象署','氣象局','news','breaking','election','president','war','earthquake','typhoon','ukraine','trump'] },
+      { id: 'social', name: '社群與網路文化', icon: '💬', color: '#f43f5e', keywords: ['ig','instagram','threads','facebook','fb','臉書','twitter','推特','x.com','tiktok','抖音','小紅書','reddit','discord','telegram','line','ptt','dcard','plurk','噗浪','貼文','限動','限時動態','迷因','meme','網紅','youtuber','直播主','追蹤','粉絲','私訊','交友','tinder','聊天室','群組','貼圖','pinterest','tumblr','mastodon','bluesky','爆料公社','靠北','社團'] },
+      { id: 'sports', name: '運動賽事', icon: '🏀', color: '#c084fc', keywords: ['nba','mlb','nfl','wbc','世界盃','世足','中華職棒','職棒','cpbl','棒球','籃球','足球','排球','網球','羽球','桌球','高爾夫','賽程','比分','戰績','轉播','季後賽','總冠軍','奧運','亞運','大聯盟','大谷','林書豪','pba','sbl','t1','hbl','f1','賽車','拳擊','ufc','格鬥','olympic','score','standings','playoffs','premier league','英超','西甲','歐冠','champions league','epl','fifa','espn'] },
+      { id: 'services', name: '行政、居家與車輛事務', icon: '🏛️', color: '#a8a29e', keywords: ['戶政','戶籍','身分證','護照換發','健保','勞保','國民年金','監理站','驗車','牌照稅','燃料稅','罰單','違規','交通部','公路局','郵局','宅配','包裹','物流','黑貓','新竹物流','7-11','全家','超商取貨','電費','水費','瓦斯','網路費','電信','中華電信','遠傳','台灣大哥大','門號','續約','裝潢','房價','買房','賣房','房屋','實價登錄','社區','管委會','租約','房東','搬家','水電','維修','修理','冷氣','熱水器','機車','汽車','車款','中古車','油價','加油','強制險','公司登記','統編','電子發票','法律','律師','合約','存證信函','民法','刑法','勞動部','登記','證明','謄本','公所','區公所','政府','出生證明','兵役','役男','自然人憑證','mydata','etag','e-tag'] },
+      { id: 'daily_tools', name: '日常工具與查詢', icon: '🧰', color: '#67e8f9', keywords: ['天氣','氣溫','紫外線','降雨','weather','翻譯','translate','計算機','計算','換算','時差','現在幾點','幾點','倒數','計時','鬧鐘','時間','日期','農曆','國定假日','連假','行事曆','補班','星期','節日','幾月','幾歲','怎麼去','地圖','google map','maps','營業時間','電話','客服','官網','登入','login','sign in','註冊','speedtest','測速','ip','qr code','qrcode','縮網址','轉檔','壓縮','converter','calculator','timer','stopwatch','時刻表','班次','末班車','首班車','google','gmail','信箱','email','e-mail','雲端','drive','隨身碟'] },
       { id: 'other', name: '其他綜合探索', icon: '🔍', color: '#94a3b8', keywords: [] }
     ];
+
+
+    // Extra vocabulary (entities, brands, places, English terms). '|' separated; merged into CATEGORIES at start-up.
+    const CATEGORY_EXTRA = {
+      life: '全聯|家樂福|康是美|屈臣氏|寶雅|大潤發|肯德基|摩斯|達美樂|必勝客|拿坡里|鼎泰豐|一蘭|壽司郎|爭鮮|王品|瓦城|麻古|五十嵐|清心|大苑子|可不可|迷客夏|珍煮丹|7-11|全家|萊爾富|超商|食材|調味|醬油|冰箱|微波|烤箱|電鍋|果汁機|吸塵器|掃地機器人|洗衣機|烘衣機|除濕機|電風扇|清潔劑|去污|小蘇打|除臭|發霉|衣物|襪子|內衣|睡衣|毛巾|羽絨|雨傘|化妝品|唇膏|眼影|睫毛|精華液|乳液|洗髮|護髮|髮蠟|理髮|燙髮|髮色|指甲油|香氛|蠟燭|擴香|花束|花店|鮮花|植栽|多肉|觀葉|種菜|陽台|寵物友善|貓飼料|狗飼料|倉鼠|兔子|魚缸|烏龜|鸚鵡|領養|結紮|寵物旅館|帶小孩|親子|寶寶|嬰兒|副食品|尿布|奶粉|童裝|婚禮|婚紗|喜餅|伴娘|求婚|約會|紀念日|慶生|派對|禮盒|伴手禮|月餅|粽子|年菜|中秋|烤肉|端午|過年|紅包|春聯|涼拌|粥|煎|滷|燉|蒸|炒|烤|cook|cooking|dinner|lunch|breakfast|pizza|burger|sushi|ramen|noodle|steak|dessert|bakery|bread|cake|cookie|coffee shop|tea|wine|beer|cocktail|cat|dog|pet|puppy|kitten|furniture|clean|laundry|skincare|makeup|haircut|fashion|outfit|dress|下午茶|煮飯|水量|宜家|書櫃|組裝|櫃子|書桌|椅子|桌子|層架|清淨機|空氣清淨機|吹風機|電暖器|烘碗機|咖啡機|電動牙刷|電視|洗脫烘|boil|fry|bake|roast|grill|egg|eggs|chicken|beef|pork|rice|pasta|soup|salad|sauce|pizza|snack',
+      travel: '台北|新北|桃園|新竹|嘉義|彰化|南投|屏東|澎湖|金門|馬祖|綠島|蘭嶼|小琉球|淡水|西門町|士林|信義區|台北101|故宮|中正紀念堂|象山|陽明山|北投|烏來|平溪|十分|野柳|福隆|太魯閣|清境|合歡山|玉山|司馬庫斯|鹿港|恆春|知本|池上|鹿野|福岡|名古屋|札幌|函館|奈良|神戶|橫濱|箱根|輕井澤|熊本|鹿兒島|宮古島|清水寺|迪士尼樂園|環球影城|usj|英國|法國|德國|義大利|西班牙|荷蘭|捷克|奧地利|冰島|土耳其|埃及|杜拜|印度|尼泊爾|馬來西亞|吉隆坡|印尼|峇里島|菲律賓|長灘島|柬埔寨|吳哥窟|澳洲|雪梨|墨爾本|紐西蘭|加拿大|溫哥華|夏威夷|關島|帛琉|塞班|加州|洛杉磯|舊金山|拉斯維加斯|台北車站|松山機場|桃園機場|高雄機場|航廈|轉機|托運|登機證|劃位|選位|接駁|計程車|uber|叫車|悠遊卡|一卡通|國光客運|統聯|台灣好行|租機車|行程規劃|必去|打卡景點|美食地圖|散步|郊遊|避暑|賞櫻|賞楓|賞雪|看海|泡湯|溫泉|tokyo|japan|korea|seoul|paris|london|new york|bangkok|singapore|taiwan|taipei|visa|airport|airline|itinerary|vacation|trip|resort|hostel|train|subway|road trip|passport|一日遊|二日遊|三日遊|幾日遊|訂房|退房|入住|check in|check-in|旅宿',
+      entertainment: '鬼滅之刃|鬼滅|葬送的芙莉蓮|芙莉蓮|咒術迴戰|蠟筆小新|哈利波特|進擊的巨人|三體|孤獨搖滾|間諜家家酒|鏈鋸人|怪獸8號|名偵探柯南|柯南|海賊王|航海王|七龍珠|火影忍者|我的英雄學院|排球少年|灌籃高手|藍色監獄|我推的孩子|刀劍神域|魔法少女|福音戰士|哆啦a夢|櫻桃小丸子|皮卡丘|吉卜力|宮崎駿|新海誠|你的名字|天氣之子|鈴芽之旅|玩具總動員|冰雪奇緣|漫威|復仇者聯盟|蜘蛛人|蝙蝠俠|星際大戰|星際效應|奧本海默|芭比|沙丘|玩命關頭|不可能的任務|魷魚遊戲|愛的迫降|黑暗榮耀|想見你|俗女|我們與惡的距離|華燈初上|黑神話|悟空|艾爾登法環|薩爾達|瑪利歐|動物森友會|動森|皮克敏|楓之谷|天堂m|王者榮耀|最終幻想|勇者鬥惡龍|魔物獵人|怪物獵人|神奇寶貝|任天堂|playstation|xbox|splatoon|斯普拉遁|明日方舟|崩壞|星穹鐵道|絕區零|鳴潮|碧藍航線|第五人格|哈迪斯|空洞騎士|泰拉瑞亞|terraria|星露谷|stardew|文明帝國|俠盜獵車手|gta|決勝時刻|要塞英雄|fortnite|當個創世神|糖豆人|爐石戰記|暗黑破壞神|魔獸世界|惡靈古堡|只狼|黑暗靈魂|周杰倫|林俊傑|陳奕迅|五月天|蔡依林|張惠妹|阿妹|鄧紫棋|周興哲|告五人|茄子蛋|蘇打綠|林宥嘉|田馥甄|張學友|王力宏|薛之謙|周華健|伍佰|盧廣仲|黃明志|李榮浩|毛不易|華晨宇|新垣結衣|石原里美|山下智久|米津玄師|yoasobi|宇多田光|bts|blackpink|newjeans|aespa|twice|seventeen|stray kids|le sserafim|防彈少年團|孔劉|朴敘俊|宋仲基|李鍾碩|泰勒絲|taylor swift|adele|billie eilish|coldplay|酷玩|ed sheeran|bruno mars|dua lipa|the weeknd|drake|lady gaga|beyonce|皮克斯|pixar|館長|谷阿莫|蔡阿嘎|阿滴|呱吉|這群人|木曜四超玩|吳慷仁|柯震東|楊丞琳|劉德華|周星馳|金城武|梁朝偉|舒淇|桂綸鎂|蔡康永|吳宗憲|藝人|明星|新專輯|音樂|歌曲|歌單|演奏|吉他|鋼琴譜|五線譜|琴譜|和弦|ukulele|烏克麗麗|電影|連載|漫畫|輕小說|動漫|番劇|新番|劇集|影集|紀錄片|脫口秀|搞笑|實況主|開箱遊戲|遊戲主機|電玩|switch|movie|film|netflix|series|song|album|concert|tour dates|band|singer|soundtrack|cartoon|streaming|gaming|gamer|esports|dlc|patch notes|tier list|build guide|walkthrough|boss|鋼琴|小提琴|樂器|入門曲|樂譜|歌曲|熱門歌曲',
+      work_tech: '企業|副業|創業|接案|自由工作者|面談|履歷表|英文履歷|推薦信|辭職|轉職|實習|職缺|外商|新創|專案管理|會議|簡報技巧|報價單|outlook|teams|zoom|slack|google meet|雲端硬碟|備份|重灌|藍屏|當機|變慢|病毒|防毒|外掛|擴充功能|瀏覽器|edge|firefox|safari|網址|網站|架站|wordpress|wix|網域|ssl|dns|伺服器|ubuntu|bash|shell|regex|json|xml|c++|c#|rust|golang|php|swift|kotlin|flutter|vue|angular|node|npm|typescript|django|flask|fastapi|tensorflow|pytorch|機器學習|深度學習|資料分析|pandas|numpy|爬蟲|leetcode|演算法|資料結構|3c|處理器|晶片|蘋果|apple|ipad|airtag|macos|安卓|oppo|vivo|手機殼|保護貼|行動電源|充電器|快充|type-c|傳輸線|電競|機械鍵盤|顯示器|4k|144hz|rtx|ryzen|intel|nvidia|輝達|黃仁勳|amd|組裝電腦|主機板|記憶體|特斯拉|tesla|laptop|computer|keyboard|monitor|software|hardware|startup|resume|interview|salary negotiation|career|remote work|programming|coding|developer|tutorial video|how to install|how to fix|not working|tech|gadget|smartphone|tablet|router|firmware|crash|install',
+      learning: '小學|國中|高中|學校|老師|學生|課綱|申請入學|繁星|志願|分發|錄取|榜單|備審|英檢|全民英檢|日檢|n1|n2|n3|韓檢|topik|德文|法文|西班牙文|俄文|泰文|越南語|台語|客語|注音|成語|造句|作文|唐詩|文言文|論語|莊子|哲學|心理學|社會學|經濟學|會計|行銷|管理學|三角函數|微分|機率|幾何|代數|題庫|講義|閱讀測驗|薛丁格|愛因斯坦|牛頓|量子|黑洞|相對論|光速|宇宙|恐龍|元素週期表|dna|細胞|光合作用|演化|太陽系|行星|國家地理|知識|冷知識|百科|學術|期刊|文獻|引用|apa|參考文獻|研討會|實驗|化學式|how does|how do|what is|what are|why do|why is|difference between|explain|history of|definition of|study|exam|homework|university|college|school|essay|math|physics|chemistry|biology|science|learn|language|english|japanese|korean|spanish|french|german|維新|朝代|革命|帝國|古代|文藝復興|工業革命|二戰|一戰|秦朝|漢朝|唐朝|宋朝|明朝|清朝|三國|春秋|戰國|歷史事件|影響',
+      wellness: '腹肌|伸展運動|拉筋|筋膜|按摩|飛輪|超慢跑|跳繩|戶外|攀岩|衝浪|潛水|浮潛|滑板|運動手環|心率|配速|減肥|瘦身|體重|168斷食|斷食|低碳|生酮|彈性飲食|蛋白粉|肌酸|健康|養生|飲食控制|運動後|訓練菜單|馬拉松報名|diet|weight loss|calories|protein|muscle|cardio|stretching|hiking|cycling|swimming|healthy|meditation|sleep|健身菜單|訓練菜單|瑜伽|初學者運動',
+      finance_shop: '央行|台幣|貶值|股災|熔斷|聯準會|fed|通縮|資產配置|複利|被動收入|財務自由|存股|高股息|etf推薦|00878|00919|00940|0056|ipo|可轉債|期貨|選擇權|外匯|美債|黃金|白銀|房地產投資|reits|基金淨值|配息|除息|填息|開戶|手續費|證所稅|盈餘|營收|財報|eps|本益比|k線|技術分析|基本面|bank|loan|credit card|savings|retirement|portfolio|index fund|interest rate|inflation|nasdaq|s&p|dow jones|forex',
+      shopping: 'iherb|friday購物|東森購物|生活市集|誠品|金石堂|yahoo奇摩購物|奇摩拍賣|pinkoi|dyson|戴森|實測|心得|使用心得|評比|排行|排行榜|哪裡買|在哪買|團購價|現貨|缺貨|補貨|開賣|搶購|限量|聯名|折價|免運|滿額|回饋金|蝦幣|momo幣|分期|刷卡|貨到付款|退款|換貨|正品|仿冒|品牌|旗艦店|專櫃|outlet|ebay|aliexpress|shein|temu|discount|coupon code|promo|clearance|best price|cheap|where to buy|worth it|unboxing|vs |top 10|best ',
+      news: '內閣|行政院|總統府|賴清德|蔡英文|柯文哲|侯友宜|韓國瑜|蕭美琴|民進黨|國民黨|民眾黨|藍白|大罷免|台海|共軍|習近平|普丁|澤倫斯基|加薩|哈瑪斯|關稅|美中|軍演|國防|募兵|蛋價|菜價|物價|電價|凍漲|補助|津貼|消費券|普發現金|年金改革|少子化|房市|打房|失業率|景氣|gdp|cpi|降息|地震規模|餘震|海嘯|豪雨|淹水|土石流|氣象|酷暑|熱浪|禽流感|登革熱|流感|新冠|covid|猴痘|空難|墜機|槍擊|爆炸|戰爭|停火|核電|核三|重啟核能|最新消息|快訊|發生什麼事|怎麼了|是真的嗎|真相|懶人包|musk|馬斯克|zelensky|putin|biden|harris|gaza|tariff|breaking news|headline|what happened|crisis|protest|policy|government|parliament|congress|senate|缺蛋|放假嗎|停班|停課|是否放假|最新消息|what happened|怎麼回事',
+      social: '梗|爆笑|靈異|鄉民|八卦|發文|發限動|封鎖|追蹤者|洗版|短影音|reels|shorts|貼圖下載|頭貼|表情包|網美|打卡|美圖|濾鏡|修圖app|爆紅|熱搜|熱門話題|trending|話題|吃瓜|viral|tiktok trend|challenge|influencer|follower|dm|story|selfie|hashtag|emoji|gif|sticker|group chat|reddit|post|comment|reply',
+      sports: '大谷翔平|道奇|洋基|湖人|勇士|柯瑞|詹姆斯|杜蘭特|楊恩|梅西|內馬爾|姆巴佩|羅納度|西甲|德甲|義甲|曼聯|曼城|利物浦|皇馬|巴薩|悍將|兄弟象|桃猿|統一獅|富邦悍將|味全龍|台鋼雄鷹|中信兄弟|台灣大賽|12強|經典賽|戴資穎|李洋|王齊麟|林昀儒|鄭怡靜|郭婞淳|楊勇緯|林郁婷|奧運金牌|巴黎奧運|四大滿貫|溫網|法網|美網|澳網|阿爾卡拉斯|比賽|球賽|球隊|球員|選秀|交易|轉會|冠軍|決賽|直播連結|lakers|warriors|yankees|dodgers|ohtani|messi|ronaldo|mbappe|manchester|liverpool|real madrid|barcelona|football|soccer|basketball|baseball|tennis|golf|nhl|match|fixture|league|tournament|transfer',
+      services: '戶口名簿|印章|印鑑|遷戶口|結婚登記|離婚|繼承|遺產稅|贈與稅|房屋稅|地價稅|契稅|土地|建照|使用執照|公寓|電梯|漏水|壁癌|抓漏|水管|馬桶|瓦斯桶|天然氣|太陽能|電表|度數|帳單|繳費|超商繳費|罰款|罰鍰|行照|汽機車|車牌|過戶|中古機車|機車行|機車保養|換機油|輪胎|電瓶|洗車|停車|停車場|紅線|拖吊|事故|保險理賠|理賠|保單|勞資|勞檢|勞動法|租賃|押金|退租|修繕|管理費|社區公約|鄰居|噪音|垃圾|資源回收|垃圾車|大型家具|掛號|郵資|匯票|國際包裹|寄件|收件|查件|店到店|賣貨便|宅急便|順豐|ups|fedex|dhl|辦理|申辦|補發|換發|工本費|護照辦理|護照換發|護照過期|簽證辦理|旅行文件|申請書|表格下載|insurance|car|license|registration|permit|tax return|visa application|lawyer|contract|landlord|tenant|plumber|electrician|repair|renew',
+      daily_tools: '日曆|週數|幾週|今天幾號|農民曆|黃道吉日|年曆|倒數計時|碼表|單位|英呎|公分|磅|英吋|攝氏|華氏|進制|密碼產生器|隨機|骰子|抽籤|轉盤|小工具|線上|免費|免安裝|在線|線上轉檔|圖片壓縮|去背|pdf合併|pdf轉word|錄音|錄影|螢幕錄影|螢幕截圖|截圖|條碼|掃描|文字辨識|ocr|語音轉文字|字數統計|字數|字典|查字|注音查詢|經緯度|座標|海拔|時區|來電|區碼|國碼|phone number|address|hours|how many|how much|convert|calculator|timer|clock|time zone|currency|translate|dictionary|spell|pdf|online tool|free tool|generator|download|login|sign up|website|map|directions|route'
+    };
+    function mergeCategoryExtras() {
+      CATEGORIES.forEach(c => {
+        const ex = CATEGORY_EXTRA[c.id];
+        if (!ex) return;
+        const set = new Set(c.keywords);
+        ex.split('|').forEach(w => { w = w.trim().toLowerCase(); if (w) set.add(w); });
+        c.keywords = Array.from(set);
+      });
+    }
+    mergeCategoryExtras();
+
+    // Domain -> category (strong signal for clicked pages / Chrome history)
+    const DOMAIN_MAP = {
+      news: ['udn.com','ltn.com.tw','chinatimes.com','setn.com','ettoday.net','cna.com.tw','storm.mg','nownews.com','bbc.com','cnn.com','nytimes.com','newtalk.tw','pts.org.tw','ftvnews.com.tw','tvbs.com.tw','mirrormedia.mg','thenewslens.com','reuters.com','news.yahoo.com','tw.news.yahoo.com','cw.com.tw','twreporter.org','upmedia.mg','mnews.tw'],
+      social: ['facebook.com','instagram.com','threads.net','twitter.com','x.com','line.me','ptt.cc','dcard.tw','reddit.com','tiktok.com','discord.com','linkedin.com','t.me','telegram.org','pinterest.com','plurk.com','messenger.com','whatsapp.com'],
+      entertainment: ['youtube.com','youtu.be','netflix.com','spotify.com','twitch.tv','bilibili.com','gamer.com.tw','ani.gamer.com.tw','store.steampowered.com','steampowered.com','steamcommunity.com','disneyplus.com','kkbox.com','iqiyi.com','litv.tv','myvideo.net.tw','pixiv.net','imdb.com','genius.com','music.apple.com','soundcloud.com','hbomax.com','max.com','primevideo.com','crunchyroll.com','dlsite.com','ptt.cc/bbs/movie'],
+      work_tech: ['github.com','stackoverflow.com','notion.so','chatgpt.com','openai.com','claude.ai','anthropic.com','gemini.google.com','docs.google.com','sheets.google.com','slides.google.com','drive.google.com','microsoft.com','office.com','mozilla.org','104.com.tw','1111.com.tw','cakeresume.com','ithome.com.tw','mobile01.com','figma.com','canva.com','atlassian.net','gitlab.com','npmjs.com','developer.mozilla.org','medium.com','vercel.com','cloudflare.com','aws.amazon.com','apple.com','support.apple.com','android.com','kocpc.com.tw','sogi.com.tw','ptt.cc/bbs/soft_job'],
+      learning: ['wikipedia.org','coursera.org','udemy.com','khanacademy.org','cambridge.org','dictionary.com','merriam-webster.com','tw.dictionary.yahoo.com','scholar.google.com','arxiv.org','quizlet.com','hahow.in','duolingo.com','jisho.org','ted.com','edx.org','moe.gov.tw','cool.ntu.edu.tw','pfamilyhub.com','readmoo.com','pressplay.cc','vocus.cc','oxfordlearnersdictionaries.com','linguee.com'],
+      shopping: ['shopee.tw','shopee.com','momoshop.com.tw','pchome.com.tw','24h.pchome.com.tw','taobao.com','tmall.com','amazon.com','amazon.co.jp','ruten.com.tw','books.com.tw','costco.com.tw','coupang.com','tw.coupang.com','rakuten.com.tw','uniqlo.com','price.com.tw','feebee.com.tw','ikea.com','etmall.com.tw','aliexpress.com','carousell.tw','zalando.com','pxmart.com.tw','sasa.com.tw','watsons.com.tw','cosmed.com.tw'],
+      finance_shop: ['cmoney.tw','money.udn.com','moneydj.com','twse.com.tw','tdcc.com.tw','cathaybk.com.tw','ctbcbank.com','esunbank.com.tw','richart.tw','finance.yahoo.com','tradingview.com','investing.com','cnyes.com','mrmarket.tw','fubon.com','taishinbank.com.tw','sinopac.com','binance.com','coinmarketcap.com','coingecko.com','wantgoo.com','statementdog.com','businessweekly.com.tw','wealth.com.tw','smartm.com.tw','tpex.org.tw','taifex.com.tw','mof.gov.tw'],
+      travel: ['booking.com','agoda.com','tripadvisor.com','tripadvisor.com.tw','klook.com','kkday.com','airbnb.com','skyscanner.com','thsrc.com.tw','railway.gov.tw','expedia.com','trip.com','tigerairtw.com','china-airlines.com','evaair.com','youbike.com.tw','taoyuan-airport.com','maps.google.com','goo.gl/maps','maps.app.goo.gl','travel.taipei','taiwan.net.tw','jalan.net','navitime.com','japan-guide.com','funliday.com','ikyu.com','hotels.com','starlux-airlines.com'],
+      life: ['ifoodie.tw','cookpad.com','icook.tw','opentable.com','inline.app','ubereats.com','foodpanda.com','foodpanda.com.tw','tabelog.com','nippon.com','walkerplus.com','pinkoi.com','dcard.tw/f/pet'],
+      wellness: ['strava.com','garmin.com','myfitnesspal.com','fitbit.com','nike.com/nrc','healthline.com','runnersworld.com','tw.running.biji.co','biji.co','hiking.biji.co'],
+      sports: ['espn.com','nba.com','mlb.com','cpbl.com.tw','sportsv.net','tw.sports.yahoo.com','fifa.com','olympics.com','uefa.com','sports.yahoo.com','livescore.com','sofascore.com','flashscore.com','statmuse.com','baseball-reference.com'],
+      services: ['post.gov.tw','nhi.gov.tw','8891.com.tw','sinyi.com.tw','591.com.tw','yes319.com','hbhousing.com.tw','houseprice.tw','mvdis.gov.tw','etax.nat.gov.tw','e-service.gov.tw','dgbas.gov.tw','cht.com.tw','fetnet.net','taiwanmobile.com','tpcjob.com','tcat.com.tw','e-can.com.tw','taiwanpost','twipost','ezpay.com.tw','moj.gov.tw','mol.gov.tw'],
+      daily_tools: ['translate.google.com','mail.google.com','gmail.com','calendar.google.com','cwa.gov.tw','weather.com','accuweather.com','speedtest.net','deepl.com','ip.sb','whatismyipaddress.com','timeanddate.com','time.is','convertio.co','ilovepdf.com','smallpdf.com','tinyurl.com','qrcode-monkey.com','remove.bg','myaccount.google.com','accounts.google.com','login.live.com','weather.gov.tw','pmc.moenv.gov.tw','airtw.moenv.gov.tw']
+    };
+    const DOMAIN_SUFFIX = [['.gov.tw', 'services'], ['.gov', 'services'], ['.edu.tw', 'learning'], ['.edu', 'learning'], ['.ac.jp', 'learning'], ['.ac.uk', 'learning']];
+    const DOMAIN_LOOKUP = (() => {
+      const m = {};
+      Object.keys(DOMAIN_MAP).forEach(cat => DOMAIN_MAP[cat].forEach(d => { m[d] = cat; }));
+      return m;
+    })();
+
+    function hostOf(url) {
+      try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { return ''; }
+    }
+    // Last-resort hints from words inside an unknown site's host name (e.g. "xxxshop.com", "cityhotel.jp")
+    const HOST_HINTS = [
+      ['shopping', /shop|store|mall|market|buy|coupon|deal/],
+      ['news', /news|times|daily|press|journal|post\./],
+      ['entertainment', /game|anime|comic|manga|movie|film|video|music|radio|drama|cinema|tube|play/],
+      ['finance_shop', /bank|stock|fund|money|loan|invest|insur|credit|finance|trade/],
+      ['travel', /travel|hotel|flight|tour|trip|resort|booking|airline|hostel/],
+      ['learning', /edu|school|univ|college|learn|course|study|wiki|academy|dict/],
+      ['wellness', /health|fitness|yoga|diet|workout|gym/],
+      ['sports', /sport|league|soccer|baseball|basketball/],
+      ['life', /food|recipe|cook|cafe|coffee|kitchen|pet|garden|beauty|fashion|baby/],
+      ['work_tech', /code|dev|tech|cloud|soft|data|cyber|digital|3c|computer|hosting|docs\./],
+      ['social', /blog|forum|bbs|chat|community|social|meme/],
+      ['daily_tools', /weather|map|calc|translate|convert|tool|generator|timer/],
+      ['services', /gov|city|county|court|tax|postal|insurance/]
+    ];
+    function catFromHostHint(host) {
+      if (!host) return null;
+      for (const [cat, re] of HOST_HINTS) if (re.test(host)) return cat;
+      return null;
+    }
+
+    function catFromUrl(url) {
+      if (!url) return null;
+      let host = '', path = '';
+      try { const u = new URL(url); host = u.hostname.toLowerCase().replace(/^www\./, ''); path = u.pathname.toLowerCase(); } catch (e) { return null; }
+      if (!host) return null;
+      if ((host === 'google.com' || host.endsWith('.google.com') || host.startsWith('google.')) && path.startsWith('/maps')) return 'travel';
+      const parts = host.split('.');
+      for (let i = 0; i < parts.length - 1; i++) {
+        const h = parts.slice(i).join('.');
+        if (DOMAIN_LOOKUP[h]) return DOMAIN_LOOKUP[h];
+      }
+      for (const [suf, cat] of DOMAIN_SUFFIX) if (host.endsWith(suf)) return cat;
+      return null;
+    }
 
     const UTILITY_WORDS = ['天氣', '翻譯', '匯率', '公車', '高鐵', '時刻表', '時間', 'google', 'gmail', 'youtube', '地圖', '登入', 'speedtest', '載具'];
 
@@ -876,12 +1034,12 @@
     const INTENT_RULES = [
       { id: 'howto', label: '操作與教學 (怎麼/教學)', patterns: ['怎麼', '如何', '教學', '步驟', '設定', 'how to', 'tutorial', 'guide'] },
       { id: 'debug', label: '除錯與排解 (報錯/修復)', patterns: ['報錯', '錯誤', '無法', '失敗', '解決', '修復', 'error', 'fix', 'bug', 'crash', 'not working'] },
-      { id: 'why', label: '原理與探索 (為什麼/原理)', patterns: ['為什麼', '原因', '原理', '差別', '是什麼', 'why', 'what is', 'meaning'] },
-      { id: 'review', label: '評價與推薦 (推薦/心得)', patterns: ['推薦', '評價', '心得', '好用嗎', '開箱', 'ptt', 'dcard', 'best', 'review'] },
+      { id: 'why', label: '原理與探索 (為什麼/原理)', patterns: ['為什麼', '原因', '原理', '差別',  'why', 'what is', 'meaning'] },
+      { id: 'review', label: '評價與推薦 (推薦/心得)', patterns: [ '評價', '心得', '好用嗎', '開箱', 'ptt', 'dcard', 'best', 'review'] },
       { id: 'compare', label: '比較與決策 (vs/比較)', patterns: [' vs ', '比較', '哪個好', '差異', '選哪個', '比價'] }
     ];
 
-    const STOPWORDS = new Set(['的', '了', '在', '是', '我', '有', '和', '就', '不', '人', '都', '一', '一個', '上', '也', '很', '到', '說', '要', '去', '你', '會', '著', '沒有', '看', '好', '自己', '這', 'the', 'to', 'of', 'in', 'for', 'and', 'a', 'is', 'on', 'with', 'how', 'what', 'why', 'google', 'search', 'ptt', 'dcard', '2022', '2023', '2024', '2025', '2026']);
+    const STOPWORDS = new Set(['的', '了', '在', '是', '我', '有', '和', '就', '不', '人', '都', '一', '一個', '上', '也', '很', '到', '說', '要', '去', '你', '會', '著', '沒有', '看', '好', '自己', '這', 'the', 'to', 'of', 'in', 'for', 'and', 'a', 'is', 'on', 'with', 'how', 'what', 'why', 'google', 'search', 'ptt', 'dcard', 'http', 'https', 'www', 'com', 'tw', 'net', 'org', 'html', 'htm', 'php', 'amp', 'utm', 'index', '2022', '2023', '2024', '2025', '2026']);
 
     const AVATARS = ['🧭', '🧙‍♂️', '🚀', '🦊', '🐱', '⚡', '🎧', '💻', '🌌', '🎮', '📚', '🍜'];
 
@@ -898,6 +1056,9 @@
     // ==================== 2. APPLICATION STATE ====================
     const state = {
       rawRecords: [],
+      catRules: [],
+      excludeOther: true,
+      lastReport: null,
       isDemo: true,
       filteredRecords: [],
       lang: 'zh',
@@ -919,8 +1080,8 @@
       },
       privacy: {
         mode: 'hide', // 'hide' | 'mask'
-        presets: new Set(['medical', 'location']),
-        customWords: ['租屋地址']
+        presets: new Set(['medical', 'location', 'money', 'personal']),
+        customWords: []
       },
       visibleModules: new Set(DASHBOARD_MODULES.map(m => m.id)),
       wrappedIndex: 0,
@@ -948,7 +1109,7 @@
         heatTitle: '24 小時 × 星期作息熱力圖', nightTitle: '深夜搜尋檔案（00:00–04:00）',
         logsTitle: '搜尋與點擊明細檢索',
         defaultName: '我的搜尋宇宙', defaultTagline: '從搜尋紀錄看見獨一無二的好奇心軌跡',
-        catNames: { life: '美食與生活日常', travel: '旅遊與交通探索', entertainment: '影劇、音樂與遊戲', work_tech: '職場、科技與數位工具', learning: '學習、語言與知識', wellness: '運動、健身與步調', finance_shop: '理財與消費決策', other: '其他綜合探索' },
+        catNames: { life: '美食與生活日常', travel: '旅遊與交通探索', entertainment: '影劇、音樂與遊戲', work_tech: '職場、科技與數位工具', learning: '學習、語言與知識', wellness: '運動、健身與步調', finance_shop: '理財與金融', shopping: '網購與比價', news: '新聞與時事', social: '社群與網路文化', sports: '運動賽事', services: '行政、居家與車輛事務', daily_tools: '日常工具與查詢', other: '其他綜合探索' },
         tiers: { 1: '初探新手', 2: '入門學徒', 3: '熟練玩家', 4: '領域專家', 5: '宗師級大師' }
       },
       en: {
@@ -970,7 +1131,7 @@
         heatTitle: '24-Hour × Weekday Activity Heatmap', nightTitle: 'Late-Night Dossier (00:00–04:00)',
         logsTitle: 'Searchable Activity Log',
         defaultName: 'My Search Universe', defaultTagline: 'Uncover your unique curiosity footprint from search history',
-        catNames: { life: 'Food & Everyday Life', travel: 'Travel & Mobility', entertainment: 'Movies, Music & Games', work_tech: 'Work, Tech & AI Tools', learning: 'Learning & Languages', wellness: 'Fitness & Wellness', finance_shop: 'Finance & Shopping', other: 'General Exploration' },
+        catNames: { life: 'Food & Everyday Life', travel: 'Travel & Mobility', entertainment: 'Movies, Music & Games', work_tech: 'Work, Tech & AI Tools', learning: 'Learning & Languages', wellness: 'Fitness & Wellness', finance_shop: 'Finance & Money', shopping: 'Online Shopping & Deals', news: 'News & Current Events', social: 'Social Media & Web Culture', sports: 'Sports & Matches', services: 'Admin, Home & Vehicles', daily_tools: 'Everyday Tools & Lookups', other: 'General Exploration' },
         tiers: { 1: 'Novice', 2: 'Apprentice', 3: 'Skilled', 4: 'Expert', 5: 'Grandmaster' }
       }
     };
@@ -1410,13 +1571,84 @@
     }
 
     // ==================== 5. PRIVACY FILTER & ANALYTICS ENGINE ====================
-    function classifyCategory(query) {
-      const q = query.toLowerCase();
-      for (const cat of CATEGORIES) {
-        if (cat.id === 'other') continue;
-        if (cat.keywords.some(k => q.includes(k))) return cat.id;
+    // Keyword matchers: one regex per category. CJK keywords match as substrings; short ASCII
+    // keywords need word boundaries (so "ai" does not match "email"). Score = matched characters.
+    let CAT_MATCHERS = null;
+    function buildCatMatchers() {
+      const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      CAT_MATCHERS = CATEGORIES.filter(c => c.keywords.length).map(c => {
+        const words = [...new Set(c.keywords.map(k => k.toLowerCase()))].sort((a, b) => b.length - a.length);
+        const cjk = [], asc = [];
+        words.forEach(w => {
+          if (!/^[\x00-\x7f]+$/.test(w)) cjk.push(esc(w));
+          else asc.push(w.length <= 3 ? `(?:^|[^a-z0-9])${esc(w)}(?![a-z0-9])` : `(?:^|[^a-z0-9])${esc(w)}`);
+        });
+        return {
+          id: c.id,
+          reC: cjk.length ? new RegExp(cjk.join('|'), 'g') : null,
+          reA: asc.length ? new RegExp(asc.join('|'), 'g') : null
+        };
+      });
+    }
+    // When two categories score equally, the more "purpose-specific" one wins (place names are weakest)
+    const TIE_ORDER = ['daily_tools', 'services', 'finance_shop', 'news', 'life', 'shopping', 'work_tech', 'learning', 'wellness', 'sports', 'social', 'entertainment', 'travel', 'other'];
+    const CLS_CACHE = new Map();
+    function applyCatRules(q) {
+      const rules = (typeof state !== 'undefined' && state.catRules) || [];
+      for (const r of rules) if (r.w && r.w[0] !== '@' && q.includes(r.w)) return r.c;
+      return null;
+    }
+    function classifyText(query) {
+      const q = String(query || '').toLowerCase();
+      if (CLS_CACHE.has(q)) return CLS_CACHE.get(q);
+      if (!CAT_MATCHERS) buildCatMatchers();
+      let best = applyCatRules(q), bestScore = best ? 1e9 : 0;
+      if (!best) best = 'other';
+      if (bestScore === 0) {
+        const qc = q.replace(/\s+/g, '');
+        for (const m of CAT_MATCHERS) {
+          let sc = 0;
+          if (m.reC) { const h = qc.match(m.reC); if (h) for (const x of h) sc += x.length; }
+          if (m.reA) { const h = q.match(m.reA); if (h) for (const x of h) sc += x.trim().length; }
+          if (sc > bestScore || (sc === bestScore && sc > 0 && TIE_ORDER.indexOf(m.id) < TIE_ORDER.indexOf(best))) { bestScore = sc; best = m.id; }
+        }
       }
+      if (CLS_CACHE.size > 200000) CLS_CACHE.clear();
+      CLS_CACHE.set(q, best);
+      return best;
+    }
+    function classifyCategory(query) { return classifyText(query); }
+
+    // Full record classification: domain (for clicked pages) -> keywords -> domain-like text -> YouTube default
+    function classifyRecord(rec) {
+      if (rec.url && state.catRules.length) {
+        const h = hostOf(rec.url);
+        for (const r of state.catRules) if (r.w && r.w[0] === '@' && h && (h === r.w.slice(1) || h.endsWith('.' + r.w.slice(1)))) return r.c;
+      }
+      const isYtHost = rec.url && /(^|\/\/)([a-z0-9-]+\.)*(youtube\.com|youtu\.be)/i.test(rec.url);
+      if (rec.action === 'VISIT' && rec.url && !isYtHost) {
+        const d = catFromUrl(rec.url);
+        if (d) return d;
+      }
+      const kw = classifyText(rec.query);
+      if (kw !== 'other') return kw;
+      const dm = /\b((?:[a-z0-9-]+\.)+(?:com|net|org|tw|io|co|jp|cn|app|dev|gov|edu))(\/\S*)?/i.exec(rec.query || '');
+      if (dm) { const c = catFromUrl('https://' + dm[1]); if (c) return c; }
+      if (rec.source === 'youtube' || isYtHost) return 'entertainment';
+      if (rec.action === 'VISIT' && rec.url) { const hh = catFromHostHint(hostOf(rec.url)); if (hh) return hh; }
       return 'other';
+    }
+
+    // Records that are not real searches or readable pages (bare URLs, internal pages, empty titles)
+    function isJunkRecord(rec) {
+      const q = String(rec.query || '').trim();
+      if (!q) return true;
+      if (/^(https?:\/\/|www\.)\S*$/i.test(q)) return true;
+      if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/\S*)?$/i.test(q) && /\.(com|net|org|tw|io|co|jp|cn|app|dev|gov|edu|me|tv|cc)(:\d+)?(\/|$)/i.test(q)) return true;
+      if (/^(about|chrome|chrome-extension|edge|file|data|blob|javascript|view-source):/i.test(q)) return true;
+      if (/^(new tab|新分頁|新索引標籤|untitled|無標題|loading\.*|載入中\.*|redirecting\.*|404|not found|找不到網頁|just a moment\.*|請稍候\.*|access denied|error)$/i.test(q)) return true;
+      if (rec.url && q === rec.url) return true;
+      return false;
     }
 
     function getActiveBlocklist() {
@@ -1445,26 +1677,37 @@
       const tokens = tokenizeQuery(query);
       if (tokens.length === 0) return { key: query.slice(0, 14), label: query.slice(0, 18) };
       // Prefer meaningful anchor tokens
-      const anchor = tokens.find(t => !['推薦', '教學', '怎麼', '為什麼', '評價', '比較', '報錯', '解決', '最新', '2025', '2026'].includes(t)) || tokens[0];
+      const anchor = tokens.find(t => ![ '教學', '怎麼', '為什麼', '評價', '比較', '報錯', '解決',  '2025', '2026'].includes(t)) || tokens[0];
       return { key: `${catId}::${anchor}`, label: anchor.toUpperCase().length <= 4 ? anchor.toUpperCase() : anchor };
     }
 
     function computeAnalytics() {
       const blocklist = getActiveBlocklist();
       let blockedCount = 0;
+      let junkCount = 0;
+      const junkSamples = [];
+      const blockedByWord = {};
+      const blockedSamples = [];
 
-      // Step 1: Apply Privacy Filter across ALL raw records first, sorted chronologically so VISIT inherits session category & exact estMinutes
+      // Step 1: Drop junk, apply the privacy filter across ALL raw records, classify; sorted chronologically later so VISIT inherits session category & exact estMinutes
       const privacyProcessed = [];
       for (const rec of state.rawRecords) {
         if (state.filters.source !== 'ALL' && (rec.source || 'search') !== state.filters.source) continue;
+        if (isJunkRecord(rec)) {
+          junkCount++;
+          if (junkSamples.length < 40) junkSamples.push({ query: String(rec.query || '').slice(0, 120), time: rec.time, action: rec.action });
+          continue;
+        }
         const lower = rec.query.toLowerCase();
-        const isBlocked = blocklist.some(w => lower.includes(w));
-        if (isBlocked) {
+        const hitWord = blocklist.find(w => lower.includes(w));
+        if (hitWord) {
           blockedCount++;
+          blockedByWord[hitWord] = (blockedByWord[hitWord] || 0) + 1;
+          if (blockedSamples.length < 300) blockedSamples.push({ query: rec.query.slice(0, 160), time: rec.time, word: hitWord, action: rec.action });
           if (state.privacy.mode === 'hide') continue;
           privacyProcessed.push({ ...rec, query: '██████（已遮蔽私密內容）', isMasked: true, category: 'other', estMin: 0 });
         } else {
-          privacyProcessed.push({ ...rec, isMasked: false, category: classifyCategory(rec.query), estMin: 0 });
+          privacyProcessed.push({ ...rec, isMasked: false, category: classifyRecord(rec), estMin: 0 });
         }
       }
 
@@ -1473,8 +1716,9 @@
       let gPrevTime = null;
       let gPrevCat = null;
       for (const r of allChrono) {
-        if (r.action === 'VISIT' && !r.isMasked && r.category === 'other' && gPrevTime !== null && (r.time - gPrevTime) <= 15 * 60 * 1000 && gPrevCat) {
-          r.category = gPrevCat;
+        if (!r.isMasked && r.category === 'other' && gPrevTime !== null && gPrevCat && gPrevCat !== 'other') {
+          const gapMs = r.time - gPrevTime;
+          if ((r.action === 'VISIT' && gapMs <= 15 * 60 * 1000) || (r.action === 'SEARCH' && gapMs <= 3 * 60 * 1000)) r.category = gPrevCat;
         }
         let addMin = r.action === 'VISIT' ? (r.source === 'youtube' ? 5 : 2.2) : 0.9;
         if (gPrevTime !== null) {
@@ -1487,6 +1731,37 @@
         gPrevTime = r.time;
         if (r.action === 'SEARCH' && !r.isMasked) gPrevCat = r.category;
       }
+
+      // Uncategorised ("other") diagnostics: most frequent texts, to help users tune categories
+      const otherMap = new Map();
+      let otherTotal = 0;
+      for (const r of allChrono) {
+        if (r.isMasked || r.category !== 'other') continue;
+        otherTotal++;
+        const k = r.query.toLowerCase().slice(0, 60);
+        otherMap.set(k, (otherMap.get(k) || 0) + 1);
+      }
+      const otherDomMap = new Map();
+      let otherVisits = 0;
+      for (const r of allChrono) {
+        if (r.isMasked || r.category !== 'other' || r.action !== 'VISIT') continue;
+        otherVisits++;
+        const h = hostOf(r.url);
+        if (h) otherDomMap.set(h, (otherDomMap.get(h) || 0) + 1);
+      }
+      const otherDomains = Array.from(otherDomMap.entries()).sort((x, y) => y[1] - x[1]).slice(0, 12);
+      const otherTop = Array.from(otherMap.entries()).sort((x, y) => y[1] - x[1]).slice(0, 15);
+      const otherShare = allChrono.length ? otherTotal / allChrono.length : 0;
+
+      // Optionally leave out records that could not be categorised, and report how many
+      let excludedOther = 0;
+      if (state.excludeOther && otherTotal > 0 && otherTotal < privacyProcessed.length) {
+        const keep = privacyProcessed.filter(r => r.isMasked || r.category !== 'other');
+        excludedOther = privacyProcessed.length - keep.length;
+        privacyProcessed.length = 0;
+        for (const r of keep) privacyProcessed.push(r);
+      }
+      const totalBeforeExclude = excludedOther + privacyProcessed.length;
 
       // Collect all available years from privacy-processed data (for dropdown & 5-year check)
       const allYearsSet = new Set(privacyProcessed.map(r => r.year));
@@ -1772,6 +2047,7 @@
 
       state.analytics = {
         blockedCount,
+        junkCount, junkSamples, blockedByWord, blockedSamples, otherTop, otherShare, otherTotal, otherDomains, otherVisits, excludedOther, totalBeforeExclude,
         allYearsSorted,
         searchCount,
         visitCount,
@@ -1807,6 +2083,12 @@
         learning: { title: '終身知識賢者', icon: '🦉', rarity: 'SSR 博學職', desc: '不滿足於表面答案，習慣追問「為什麼」並系統化吸收語言、歷史與各領域知識，具備極強的自學底氣。', skills: ['原理洞察力', '跨學科連結', '高強度專注'] },
         wellness: { title: '體能自律行者', icon: '🏃', rarity: 'SR 活力職', desc: '重視身體步調、運動表現與長期健康，懂得用科學方法規劃訓練、飲食與恢復節奏。', skills: ['節奏掌控', '體能續航力', '科學修復'] },
         finance_shop: { title: '理性決策策略家', icon: '📈', rarity: 'SSR 戰略職', desc: '花錢與投資前一定先做足功課，善於在資訊雜訊中交叉比對數據與評價，做出高勝率選擇。', skills: ['數據判讀', '比價精算師', '長期主義'] },
+        shopping: { title: '精明比價獵人', icon: '🛒', rarity: 'SR 戰略職', desc: '買東西前一定先比規格、看評價、等折扣，擅長在海量商品裡找到真正划算的那一個。', skills: ['比價雷達', '避雷直覺', '折扣預判'] },
+        news: { title: '時事觀測員', icon: '📰', rarity: 'SR 資訊職', desc: '隨時關注身邊與世界發生的事，習慣用搜尋釐清來龍去脈，不輕易被單一標題帶著走。', skills: ['脈絡整理', '事實查核', '快速掌握'] },
+        social: { title: '網路文化觀察家', icon: '💬', rarity: 'SR 社交職', desc: '對社群動態、梗圖與網路話題反應快速，是朋友圈裡最先知道流行趨勢的人。', skills: ['趨勢嗅覺', '社群連結', '梗圖解讀'] },
+        sports: { title: '賽場分析師', icon: '🏀', rarity: 'SR 熱血職', desc: '賽程、比分與戰績一手掌握，看球不只看熱鬧，更懂背後的數據與門道。', skills: ['賽況追蹤', '數據解讀', '應援熱情'] },
+        services: { title: '生活事務管家', icon: '🏛️', rarity: 'SR 實務職', desc: '遇到行政手續、居家維修、車輛與帳務問題都能先查清楚再動手，把生活運轉得井井有條。', skills: ['流程拆解', '文件掌握', '穩健處理'] },
+        daily_tools: { title: '隨身工具達人', icon: '🧰', rarity: 'R 效率職', desc: '天氣、翻譯、時間與各種小查詢，隨手一搜就解決，把搜尋引擎當成口袋裡的瑞士刀。', skills: ['即時查詢', '快速決策', '小事不拖'] },
         other: { title: '跨界好奇旅人', icon: '🌌', rarity: 'SR 自由職', desc: '興趣橫跨多個領域，不受單一框架限制，總能從不同主題的交會點發現意想不到的新鮮事。', skills: ['跨界聯想', '快速切換', '全域好奇心'] }
       };
 
@@ -1818,6 +2100,12 @@
         learning: { title: 'First-Principles Sage', icon: '🦉', rarity: 'SSR Scholar', desc: 'Never settles for surface answers; digs into why things work across languages and disciplines.', skills: ['Deep Insight', 'Cross-Domain Links', 'Focus Aura'] },
         wellness: { title: 'Disciplined Strider', icon: '🏃', rarity: 'SR Vitality', desc: 'Tracks training, recovery, and daily habits with steady, science-backed consistency.', skills: ['Pacing Control', 'Endurance', 'Smart Recovery'] },
         finance_shop: { title: 'Rational Strategist', icon: '📈', rarity: 'SSR Strategy', desc: 'Compares data, reviews, and long-term value before making financial or shopping moves.', skills: ['Data Reading', 'Value Hunter', 'Long-Term Vision'] },
+        shopping: { title: 'Deal Hunter', icon: '🛒', rarity: 'SR Strategy', desc: 'Checks specs, reads reviews and waits for discounts before buying, finding the one worth paying for.', skills: ['Price Radar', 'Lemon Detector', 'Sale Foresight'] },
+        news: { title: 'Current Affairs Watcher', icon: '📰', rarity: 'SR Info', desc: 'Keeps up with what is happening nearby and worldwide and searches for the full context behind headlines.', skills: ['Context Mapping', 'Fact Checking', 'Quick Grasp'] },
+        social: { title: 'Web Culture Observer', icon: '💬', rarity: 'SR Social', desc: 'Quick on social trends, memes and online topics; usually the first in the group chat to know.', skills: ['Trend Nose', 'Community Ties', 'Meme Reading'] },
+        sports: { title: 'Arena Analyst', icon: '🏀', rarity: 'SR Passion', desc: 'Follows schedules, scores and records, and watches games with an eye on the numbers behind them.', skills: ['Live Tracking', 'Stats Reading', 'Fan Energy'] },
+        services: { title: 'Life Admin Steward', icon: '🏛️', rarity: 'SR Practical', desc: 'Looks up paperwork, home repairs, vehicles and bills before acting, keeping daily life running smoothly.', skills: ['Process Breakdown', 'Paper Trail', 'Steady Hands'] },
+        daily_tools: { title: 'Pocket Toolkit Master', icon: '🧰', rarity: 'R Efficiency', desc: 'Weather, translation, time and small lookups are solved with a quick search; search as a pocket knife.', skills: ['Instant Lookup', 'Fast Decisions', 'No Small Delays'] },
         other: { title: 'Cross-Domain Nomad', icon: '🌌', rarity: 'SR Freestyle', desc: 'Explores freely across topics, connecting ideas from unexpected corners of the web.', skills: ['Lateral Thinking', 'Fast Context Switch', 'Pure Curiosity'] }
       };
       const base = (state.lang === 'en' ? classMapEn[primaryCat] : classMap[primaryCat]) || (state.lang === 'en' ? classMapEn.other : classMap.other);
@@ -1886,6 +2174,19 @@
       } else {
         privPill.classList.add('hidden');
       }
+
+      const exPill = document.getElementById('other-excluded-pill');
+      if (a.excludedOther > 0 || a.junkCount > 0) {
+        const parts = [];
+        if (a.excludedOther > 0) parts.push(tt(`未計入 ${a.excludedOther.toLocaleString()} 筆無法分類（${Math.round(a.excludedOther / Math.max(1, a.totalBeforeExclude) * 100)}%）`, `${a.excludedOther.toLocaleString()} uncategorised not counted (${Math.round(a.excludedOther / Math.max(1, a.totalBeforeExclude) * 100)}%)`));
+        if (a.junkCount > 0) parts.push(tt(`無效 ${a.junkCount.toLocaleString()} 筆`, `${a.junkCount.toLocaleString()} invalid`));
+        exPill.textContent = parts.join(' · ');
+        exPill.classList.remove('hidden');
+      } else {
+        exPill.classList.add('hidden');
+      }
+      renderFilterReport();
+      renderCatTune();
 
       // Module visibility
       DASHBOARD_MODULES.forEach(m => {
@@ -2537,6 +2838,188 @@
       ctx.fill();
     }
 
+    // ==================== 8b. FILTER TRANSPARENCY REPORT ====================
+    function renderFilterReport() {
+      const box = document.getElementById('filter-report');
+      const a = state.analytics;
+      if (!box || !a) return;
+      const fmt = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+      const chips = words => words.map(w => {
+        const n = a.blockedByWord[w.toLowerCase()] || 0;
+        return `<span class="px-1.5 py-0.5 rounded-md ${n ? 'bg-amber-500/20 text-amber-300' : 'elevated text-muted'}">${escapeHtml(w)}${n ? ` ×${n}` : ''}</span>`;
+      }).join(' ');
+      const presetHtml = PRIVACY_PRESETS.map(p => {
+        const on = state.privacy.presets.has(p.id);
+        return `<div class="space-y-1"><div class="font-bold">${escapeHtml(p.label)} <span class="${on ? 'text-emerald-400' : 'text-muted'}">${on ? tt('（已啟用）', '(on)') : tt('（未啟用）', '(off)')}</span></div><div class="flex flex-wrap gap-1">${chips(p.keywords)}</div></div>`;
+      }).join('');
+      const customHtml = state.privacy.customWords.length
+        ? `<div class="space-y-1"><div class="font-bold">${tt('你自訂的詞', 'Your custom words')}</div><div class="flex flex-wrap gap-1">${chips(state.privacy.customWords)}</div></div>` : '';
+      const samples = a.blockedSamples.slice().sort((x, y) => y.time - x.time).slice(0, 100);
+      const rows = samples.length ? samples.map(r => `<div class="flex gap-2 py-1 border-b border-[var(--border-color)]"><span class="shrink-0 text-muted">${fmt(r.time)}</span><span class="shrink-0 px-1 rounded bg-amber-500/20 text-amber-300">${escapeHtml(r.word)}</span><span class="min-w-0 break-words">${escapeHtml(r.query)}</span></div>`).join('')
+        : `<div class="text-muted py-1">${tt('目前沒有紀錄被過濾。', 'No records have been filtered.')}</div>`;
+      const junkRows = a.junkSamples.length ? a.junkSamples.slice(0, 25).map(r => `<div class="py-0.5 break-all">${escapeHtml(r.query)}</div>`).join('') : '';
+      box.innerHTML = `
+        <details class="elevated rounded-xl border border-[var(--border-color)] p-3 text-[11px]">
+          <summary class="cursor-pointer font-bold">${tt('查看過濾標準與被過濾的內容', 'See the filter rules and what was filtered')}</summary>
+          <div class="mt-2.5 space-y-3 leading-relaxed">
+            <div class="text-muted">${tt('判斷方式很單純：紀錄的文字（搜尋字或網頁標題，不分大小寫）只要「包含」下面任何一個詞，就會被過濾。這是我預先列好的固定詞表，不是 AI 判斷，所以可能多刪（例如歌名裡有「分手」），也可能漏掉沒列到的說法。你可以關掉整個類別，或在上方加自己的詞。被過濾的紀錄只會顯示在你自己的螢幕上，不會進分享圖，也不會上傳。', 'The rule is simple: if a record\'s text (search words or page title, case-insensitive) contains any word below, it is filtered. The list is fixed and written in advance, not an AI judgement, so it can over-filter (for example a song title with a listed word) or miss phrases that are not listed. You can switch off a whole group or add your own words above. Filtered records are shown only on your screen; they never enter the share poster and are never uploaded.')}</div>
+            ${presetHtml}${customHtml}
+            <div><div class="font-bold mb-1">${tt(`已過濾 ${a.blockedCount} 筆${a.blockedCount > samples.length ? `（以下顯示最近 ${samples.length} 筆）` : ''}`, `${a.blockedCount} filtered${a.blockedCount > samples.length ? ` (latest ${samples.length} shown)` : ''}`)}</div><div class="max-h-60 overflow-y-auto">${rows}</div></div>
+            <div><div class="font-bold mb-1">${tt(`另外自動排除 ${a.junkCount.toLocaleString()} 筆無效紀錄`, `${a.junkCount.toLocaleString()} invalid records were also removed automatically`)}</div>
+              <div class="text-muted mb-1">${tt('像是只有網址（https://…）、瀏覽器內部頁面（chrome://、about:）、空白或「新分頁」「載入中」這類沒有內容的標題。它們不是真的搜尋或閱讀，所以不計入任何統計。', 'Such as bare URLs (https://…), browser internal pages (chrome://, about:), empty titles, "New tab" or "Loading". They are not real searches or reading, so they are not counted anywhere.')}</div>
+              ${junkRows ? `<div class="max-h-32 overflow-y-auto text-muted">${junkRows}</div>` : ''}</div>
+          </div>
+        </details>`;
+    }
+
+    // ==================== 8c. CATEGORY TUNING (user rules, saved in this browser) ====================
+    function saveCatRules() { try { localStorage.setItem('searchrecap_catrules', JSON.stringify(state.catRules)); } catch (e) {} }
+    function renderCatTune() {
+      const box = document.getElementById('cat-tune');
+      const a = state.analytics;
+      if (!box || !a) return;
+      const opts = CATEGORIES.filter(c => c.id !== 'other').map(c => `<option value="${c.id}">${c.icon} ${escapeHtml(c.name)}</option>`).join('');
+      const pct = Math.round(a.otherShare * 100);
+      const pctVisit = a.otherTotal ? Math.round((a.otherVisits / a.otherTotal) * 100) : 0;
+      const rows = a.otherTop.length ? a.otherTop.map(([q, n], i) => `
+        <div class="flex items-center gap-1.5 py-1 border-b border-[var(--border-color)]" data-cat-row>
+          <span class="min-w-0 flex-1 break-words">${escapeHtml(q)} <span class="text-muted">×${n}</span></span>
+          <select class="elevated border border-[var(--border-color)] rounded-lg px-1.5 py-1 text-[11px] max-w-[9.5rem]" data-cat-word="${escapeHtml(q)}">${opts}</select>
+          <button class="btn-primary px-2 py-1 rounded-lg text-[11px] shrink-0" data-cat-assign="${i}">${tt('歸類', 'Assign')}</button>
+        </div>`).join('') : `<div class="text-muted py-1">${tt('沒有未分類的紀錄。', 'Nothing is uncategorised.')}</div>`;
+      const domRows = a.otherDomains.length ? a.otherDomains.map(([h, n]) => `
+        <div class="flex items-center gap-1.5 py-1 border-b border-[var(--border-color)]" data-cat-row>
+          <span class="min-w-0 flex-1 break-all">${escapeHtml(h)} <span class="text-muted">×${n}</span></span>
+          <select class="elevated border border-[var(--border-color)] rounded-lg px-1.5 py-1 text-[11px] max-w-[9.5rem]" data-cat-word="@${escapeHtml(h)}">${opts}</select>
+          <button class="btn-primary px-2 py-1 rounded-lg text-[11px] shrink-0" data-cat-assign="d">${tt('歸類', 'Assign')}</button>
+        </div>`).join('') : '';
+      const rules = state.catRules.map((r, i) => {
+        const c = CATEGORIES.find(x => x.id === r.c);
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md accent-soft">${escapeHtml(r.w)} → ${c ? c.icon + ' ' + escapeHtml(c.name) : r.c}<button class="font-bold" data-cat-del="${i}" aria-label="remove">×</button></span>`;
+      }).join(' ');
+      box.innerHTML = `
+        <details class="elevated rounded-xl border border-[var(--border-color)] p-3 text-[11px]">
+          <summary class="cursor-pointer font-bold">${tt(`目前有 ${pct}% 的紀錄還在「其他」（其中 ${pctVisit}% 是點進的網頁），點開來調整`, `${pct}% of records are still in "Other" (${pctVisit}% of those are page visits); open to adjust`)}</summary>
+          <div class="mt-2.5 space-y-3 leading-relaxed">
+            <label class="flex items-start gap-2 cursor-pointer select-none">
+              <input id="chk-excl-other" type="checkbox" ${state.excludeOther ? 'checked' : ''} class="accent-sky-400 mt-0.5" />
+              <span>${tt(`不計入無法分類的紀錄（目前${state.excludeOther ? '已排除' : '若排除會少'} ${(state.excludeOther ? a.excludedOther : a.otherTotal).toLocaleString()} 筆，佔 ${pct}%）`, `Do not count uncategorised records (${state.excludeOther ? 'excluded now' : 'would remove'}: ${(state.excludeOther ? a.excludedOther : a.otherTotal).toLocaleString()}, ${pct}%)`)}</span>
+            </label>
+            <div class="text-muted">${tt('自動分類靠內建詞庫，人名、作品名、冷門店名很難全部收錄。下面是「其他」裡最常出現的內容，選一個分類按「歸類」，之後含有同樣文字的紀錄都會歸到那一類。規則只存在這個瀏覽器。', 'Automatic sorting uses a built-in word list, so names, titles and small shops cannot all be covered. Below are the most frequent items in "Other"; pick a category and press Assign, and every record containing that text will go there. Rules are stored only in this browser.')}</div>
+            ${domRows ? `<div><div class="font-bold mb-1">${tt(`「其他」裡最常出現的網站（共 ${a.otherVisits.toLocaleString()} 次點擊，整個網站一次歸類最有效）`, `Most frequent sites in "Other" (${a.otherVisits.toLocaleString()} page visits; assigning a whole site is the fastest)`)}</div><div class="max-h-56 overflow-y-auto">${domRows}</div></div>` : ''}
+            <div><div class="font-bold mb-1">${tt('最常出現的搜尋字或標題', 'Most frequent searches or titles')}</div><div class="max-h-72 overflow-y-auto">${rows}</div></div>
+            <div class="flex items-center gap-1.5">
+              <input id="cat-new-word" type="text" placeholder="${tt('自己輸入關鍵字', 'Type a keyword')}" class="flex-1 min-w-0 elevated border border-[var(--border-color)] rounded-lg px-2 py-1.5 text-[11px]" />
+              <select id="cat-new-cat" class="elevated border border-[var(--border-color)] rounded-lg px-1.5 py-1.5 text-[11px] max-w-[9.5rem]">${opts}</select>
+              <button id="btn-cat-add" class="btn-primary px-2.5 py-1.5 rounded-lg text-[11px] shrink-0">${tt('新增', 'Add')}</button>
+            </div>
+            ${rules ? `<div class="flex flex-wrap gap-1.5">${rules}</div>` : ''}
+          </div>
+        </details>`;
+    }
+    function addCatRule(word, cat) {
+      word = String(word || '').trim().toLowerCase();
+      if (!word || !cat) return;
+      if (word.length < 2) { showToast(tt('關鍵字至少要 2 個字', 'Keyword must be at least 2 characters')); return; }
+      state.catRules = state.catRules.filter(r => r.w !== word);
+      state.catRules.unshift({ w: word, c: cat });
+      saveCatRules();
+      CLS_CACHE.clear();
+      renderAll();
+    }
+    function setupCatTune() {
+      document.addEventListener('change', e => {
+        if (e.target && e.target.id === 'chk-excl-other') {
+          state.excludeOther = e.target.checked;
+          try { localStorage.setItem('searchrecap_excl_other', state.excludeOther ? '1' : '0'); } catch (err) {}
+          renderAll();
+        }
+      });
+      document.addEventListener('click', e => {
+        const asg = e.target.closest && e.target.closest('[data-cat-assign]');
+        if (asg) {
+          const row = asg.closest('[data-cat-row]');
+          const sel = row.querySelector('select');
+          addCatRule(sel.dataset.catWord, sel.value);
+          return;
+        }
+        const del = e.target.closest && e.target.closest('[data-cat-del]');
+        if (del) {
+          state.catRules.splice(Number(del.dataset.catDel), 1);
+          saveCatRules(); CLS_CACHE.clear(); renderAll();
+          return;
+        }
+        if (e.target.closest && e.target.closest('#btn-cat-add')) {
+          addCatRule(document.getElementById('cat-new-word').value, document.getElementById('cat-new-cat').value);
+        }
+      });
+    }
+
+    // ==================== 8d. PROBLEM REPORT (no data is sent anywhere automatically) ====================
+    const APP_VERSION = '2026-12-22';
+    const FEEDBACK_GITHUB = 'https://github.com/nickwang565/Search-recaps/issues/new';
+    const FEEDBACK_FORM_URL = ''; // optional: paste a Google Form / Tally link here to show a form button
+
+    function buildDiagnostics() {
+      const a = state.analytics;
+      const L = [];
+      L.push(`SearchRecap ${APP_VERSION}`);
+      L.push(`Browser: ${navigator.userAgent}`);
+      L.push(`Language: ${state.lang}, screen ${window.innerWidth}x${window.innerHeight}`);
+      L.push('(This summary has no searches, titles or URLs.)');
+      if (state.lastReport && state.lastReport.length) {
+        L.push('', 'Files:');
+        state.lastReport.forEach(f => {
+          L.push(`- ${f.name} (${Math.round(f.size / 1024).toLocaleString()} KB) status=${f.status} records=${f.count}${f.error ? ' error=' + String(f.error).slice(0, 160) : ''}`);
+          if (f.entryNames && f.entryNames.length) L.push(`  entries: ${f.entryNames.slice(0, 25).join(' | ')}${f.entryNames.length > 25 ? ' …' : ''}`);
+        });
+      } else {
+        L.push('', 'No import has been run in this session.');
+      }
+      if (a) {
+        L.push('', `Records loaded: ${state.rawRecords.length}${state.isDemo ? ' (demo data)' : ''}`);
+        L.push(`Invalid records removed: ${a.junkCount}`);
+        L.push(`Privacy-filtered: ${a.blockedCount}`);
+        L.push(`Uncategorised: ${a.otherTotal} (${Math.round(a.otherShare * 100)}%), page visits among them: ${a.otherVisits}, excluded from stats: ${a.excludedOther}`);
+        L.push(`Custom category rules: ${state.catRules.length}`);
+      }
+      return L.join('\n');
+    }
+
+    function setupFeedback() {
+      const modal = document.getElementById('feedback-modal');
+      const open = () => {
+        document.getElementById('fb-title').textContent = tt('回報問題', 'Report a problem');
+        document.getElementById('fb-intro').textContent = tt('這個網站沒有伺服器，不會自動傳送任何東西。下面的診斷資訊只有檔案名稱、筆數和瀏覽器型號，沒有你的搜尋字、標題或網址，送出前你可以先看過、修改。選一種方式送出：複製後貼給站長，或用 GitHub 開一則回報（公開，需要 GitHub 帳號）。', 'This site has no server and sends nothing automatically. The diagnostics below hold only file names, counts and browser model, with no searches, titles or URLs; you can read and edit them before sending. Choose a way to send: copy and paste to the site owner, or open a GitHub issue (public, needs a GitHub account).');
+        document.getElementById('fb-note').placeholder = tt('發生了什麼事？（例如：匯入後顯示 0 筆）', 'What happened? (for example: 0 records after import)');
+        document.getElementById('fb-diag-label').textContent = tt('診斷資訊（可修改）', 'Diagnostics (editable)');
+        document.getElementById('fb-diag').value = buildDiagnostics();
+        document.getElementById('btn-fb-copy').textContent = tt('複製問題與診斷資訊', 'Copy description and diagnostics');
+        const gh = document.getElementById('btn-fb-github');
+        gh.textContent = tt('用 GitHub 回報', 'Report on GitHub');
+        const form = document.getElementById('btn-fb-form');
+        if (FEEDBACK_FORM_URL) { form.href = FEEDBACK_FORM_URL; form.textContent = tt('填寫回報表單', 'Open feedback form'); form.classList.remove('hidden'); }
+        updateGh();
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      };
+      const text = () => `${document.getElementById('fb-note').value.trim()}\n\n---\n${document.getElementById('fb-diag').value}`;
+      const updateGh = () => {
+        const note = document.getElementById('fb-note').value.trim();
+        const diag = document.getElementById('fb-diag').value;
+        const body = `### ${tt('發生了什麼事', 'What happened')}\n${note || tt('（請在這裡描述）', '(please describe here)')}\n\n### ${tt('你原本預期的結果', 'What you expected')}\n\n\n### ${tt('診斷資訊（不含搜尋內容）', 'Diagnostics (no search content)')}\n\`\`\`\n${diag}\n\`\`\``.slice(0, 6000);
+        document.getElementById('btn-fb-github').href = `${FEEDBACK_GITHUB}?title=${encodeURIComponent(tt('問題回報', 'Problem report'))}&body=${encodeURIComponent(body)}`;
+      };
+      document.getElementById('btn-open-feedback').addEventListener('click', open);
+      document.getElementById('btn-close-feedback').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+      modal.addEventListener('click', e => { if (e.target === modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } });
+      ['fb-note', 'fb-diag'].forEach(id => document.getElementById(id).addEventListener('input', updateGh));
+      document.getElementById('btn-fb-copy').addEventListener('click', async () => {
+        const t = text();
+        try { await navigator.clipboard.writeText(t); showToast(tt('已複製，貼給站長即可', 'Copied; paste it to the site owner')); }
+        catch (e) { const ta = document.getElementById('fb-diag'); ta.focus(); ta.select(); showToast(tt('請長按選取後手動複製', 'Select the text and copy it manually')); }
+      });
+    }
+
     // ==================== 9. STUDIO UI & INTERACTIONS ====================
     function renderStudioControls() {
       // Avatars
@@ -3102,6 +3585,7 @@
         await tick();
       }
       importCtl.running = false;
+      state.lastReport = report;
 
       if (collected.length === 0) {
         setProgress(1, tt('沒有讀到任何紀錄', 'No records were read'), '');
@@ -3122,6 +3606,7 @@
       setProgress(1, tt('讀取完成', 'Done'), '');
       await tick();
       renderAll();
+      rememberCurrent();
       const failed = report.filter(r => r.status !== 'ok').length;
       renderReport(report, `<div class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 p-2.5 space-y-2">
           <div class="font-bold">${tt(`成功載入 ${state.rawRecords.length.toLocaleString()} 筆紀錄`, `Loaded ${state.rawRecords.length.toLocaleString()} records`)}${state.lastDedupRemoved ? tt(`（已去除 ${state.lastDedupRemoved.toLocaleString()} 筆重複）`, ` (${state.lastDedupRemoved.toLocaleString()} duplicates removed)`) : ''}</div>
@@ -3169,6 +3654,89 @@
       });
     }
 
+    // ==================== 10b. LOCAL PERSISTENCE (IndexedDB, this browser only) ====================
+    const STORE = {
+      MAX: 400000,
+      open() {
+        return new Promise((res, rej) => {
+          if (!window.indexedDB) return rej(new Error('no idb'));
+          const r = indexedDB.open('searchrecap', 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('kv');
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        });
+      },
+      async put(val) {
+        const db = await this.open();
+        return new Promise((res, rej) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(val, 'records');
+          tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+        });
+      },
+      async get() {
+        const db = await this.open();
+        return new Promise((res, rej) => {
+          const q = db.transaction('kv').objectStore('kv').get('records');
+          q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error);
+        });
+      },
+      async clear() {
+        const db = await this.open();
+        return new Promise((res, rej) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').delete('records');
+          tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error);
+        });
+      }
+    };
+
+    async function rememberCurrent() {
+      const chk = document.getElementById('chk-remember');
+      if (!chk || !chk.checked || state.isDemo) return;
+      try {
+        if (state.rawRecords.length > STORE.MAX) {
+          showToast(tt('紀錄太多，沒有儲存到這台裝置（下次需重新匯入）', 'Too many records to save on this device; you will need to import again next time'));
+          return;
+        }
+        await STORE.put({ records: state.rawRecords, savedAt: Date.now(), label: state.sourceLabel });
+        const f = document.getElementById('btn-forget-modal'); if (f) f.classList.remove('hidden');
+      } catch (e) {
+        showToast(tt('這個瀏覽器不允許儲存（例如無痕模式），下次需重新匯入', 'This browser cannot save data (for example in private mode); import again next time'));
+      }
+    }
+
+    async function forgetSaved() {
+      try { await STORE.clear(); } catch (e) {}
+      const b = document.getElementById('resume-box'); if (b) b.classList.add('hidden');
+      const f = document.getElementById('btn-forget-modal'); if (f) f.classList.add('hidden');
+      showToast(tt('已刪除這台裝置上儲存的紀錄', 'Saved records deleted from this device'));
+    }
+
+    async function setupResume() {
+      const forgetBtns = ['btn-forget', 'btn-forget-modal'];
+      forgetBtns.forEach(id => byId(id).addEventListener('click', forgetSaved));
+      let saved = null;
+      try { saved = await STORE.get(); } catch (e) {}
+      if (!saved || !Array.isArray(saved.records) || saved.records.length === 0) return;
+      byId('btn-forget-modal').classList.remove('hidden');
+      const d = new Date(saved.savedAt);
+      byId('resume-info').textContent = `${saved.records.length.toLocaleString()} 筆 · ${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · Records saved only on this device`;
+      byId('resume-box').classList.remove('hidden');
+      byId('btn-resume').addEventListener('click', () => {
+        try { const l = localStorage.getItem('searchrecap_lang'); if (l === 'en' || l === 'zh') state.lang = l; } catch (e) {}
+        state.rawRecords = saved.records;
+        state.isDemo = false;
+        state.sourceLabel = saved.label || tt('已載入上次的紀錄', 'Loaded your last records');
+        state.filters.year = 'ALL';
+        state.filters.logPage = 1;
+        byId('demo-banner').classList.add('hidden');
+        byId('entry-gate').classList.add('hidden');
+        applyLanguageUI();
+        renderAll();
+      });
+    }
+
     // ==================== 11. BOOTSTRAP ====================
     window.addEventListener('DOMContentLoaded', () => {
       try {
@@ -3178,11 +3746,16 @@
           document.documentElement.setAttribute('data-theme', savedTheme);
         }
       } catch (e) {}
+      try { const cr = JSON.parse(localStorage.getItem('searchrecap_catrules') || '[]'); if (Array.isArray(cr)) state.catRules = cr.filter(r => r && typeof r.w === 'string' && typeof r.c === 'string'); } catch (e) {}
+      try { const ex = localStorage.getItem('searchrecap_excl_other'); if (ex === '0') state.excludeOther = false; } catch (e) {}
+      setupCatTune();
+      setupFeedback();
       state.rawRecords = generateDemoDataset('general4y');
       applyLanguageUI();
       renderStudioControls();
       initEvents();
       renderAll();
+      setupResume();
 
       // Import window: optional products (YouTube inside My Activity, separate Chrome export)
       const syncOpt = (opt, on) => {
