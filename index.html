@@ -702,8 +702,8 @@
             <!-- Mode Toggle -->
             <div class="flex items-center gap-2">
               <span class="text-xs text-muted">處理方式：</span>
-              <button data-redact-mode="hide" class="redact-mode-btn px-3 py-1 rounded-lg text-xs font-bold accent-soft border border-[var(--accent)]">完全移除不統計</button>
-              <button data-redact-mode="mask" class="redact-mode-btn px-3 py-1 rounded-lg text-xs font-bold elevated text-muted border border-[var(--border-color)]">保留次數但字詞打碼 (███)</button>
+              <button data-redact-mode="hide" class="redact-mode-btn px-3 py-1 rounded-lg text-xs font-bold elevated text-muted border border-[var(--border-color)]">完全移除不統計</button>
+              <button data-redact-mode="mask" class="redact-mode-btn px-3 py-1 rounded-lg text-xs font-bold accent-soft border border-[var(--accent)]">保留次數但字詞打碼 (███)（預設）</button>
             </div>
 
             <!-- Preset Sensitive Groups -->
@@ -833,61 +833,46 @@
               <span data-en="Merge mode (add new files to the current records and remove duplicates, e.g. to combine accounts or add Chrome history)">追加合併模式（將新檔案合併進目前紀錄並自動去重，適合補齊多帳號或 Chrome 紀錄）</span>
             </label>
           </div>
+          <div id="tutorial-box"></div>
           <div class="lang-zh text-[11px] text-muted rounded-xl border border-[var(--border-color)] p-3 space-y-3">
-            <div class="font-bold accent-text">還沒有紀錄檔？勾你要的項目，各自匯出一次</div>
+            <div class="font-bold accent-text">還沒有紀錄檔？照下面做，匯出一次就好</div>
             <div class="flex items-center gap-2"><label class="shrink-0">要匯出的 Google 帳號</label><select data-authuser class="elevated text-[11px] px-2 py-1 rounded-lg border border-[var(--border-color)] min-w-0"><option value="">自動（預設帳號）</option><option value="0">第 1 個登入的帳號</option><option value="1">第 2 個登入的帳號</option><option value="2">第 3 個登入的帳號</option></select></div>
 
             <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-2 leading-relaxed">
-              <div class="font-semibold text-[var(--text-main)]">① Google 搜尋（必選）</div>
-              <label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" data-opt-chk="yt" class="accent-sky-400" /><span>同時加入 YouTube 觀看與搜尋紀錄（在同一份裡，不用另外匯出）</span></label>
+              <div class="font-semibold text-[var(--text-main)]">① 只匯出「我的活動」（搜尋 + Chrome + YouTube 一次搞定）</div>
               <a href="https://takeout.google.com/settings/takeout/custom/myactivity" data-takeout-base="https://takeout.google.com/settings/takeout/custom/myactivity" target="_blank" rel="noopener" class="btn-primary block text-center px-3 py-2.5 rounded-lg text-xs">前往 Google Takeout：已預選「我的活動」（開新分頁）</a>
-              <div>✅ 進去後確認<b>只有「我的活動」被勾</b>。點它的「所有活動資料已包含」→「取消全選」→ 只勾「搜尋」<span data-opt-show="yt" class="hidden">和「YouTube」</span> → 確定。</div>
-              <div>✅ 格式用預設的 <b>HTML 就可以</b>，不用改（手機上找不到「多種格式」也沒關係）。在電腦上若找得到，改成 JSON 會讀得更快一點。</div>
+              <div>✅ 進去後確認<b>只有「我的活動」被勾</b>，其他產品都不要勾。</div>
+              <div>✅ 點「我的活動」下面的「<b>包含所有活動資料</b>」→「<b>取消全選</b>」→ <b>只勾這三個</b>：<b>Search</b>、<b>Chrome</b>、<b>YouTube</b> → 確定。（預設是全部都勾，不取消的話檔案會很大。）</div>
+              <div>✅ 格式用預設的 <b>HTML 就可以</b>，不用改（手機上找不到「多種格式」也沒關係）。</div>
+              <div class="text-[var(--text-muted)]">補充：「我的活動」裡的 Chrome 只有 Google 帳號有記錄到的瀏覽活動。若發現 Chrome 紀錄比預期少，可另外匯出 Chrome 的「歷史記錄」再一起丟進來（選配）。</div>
             </div>
 
-            <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-2 leading-relaxed">
-              <label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" data-opt-chk="chrome" class="accent-sky-400" /><span class="font-semibold text-[var(--text-main)]">② 也要 Chrome 瀏覽紀錄（選配，需開啟 Chrome 同步；會是另一份匯出）</span></label>
-              <div data-opt-show="chrome" class="hidden space-y-2">
-                <a href="https://takeout.google.com/settings/takeout/custom/chrome" data-takeout-base="https://takeout.google.com/settings/takeout/custom/chrome" target="_blank" rel="noopener" class="btn-primary block text-center px-3 py-2.5 rounded-lg text-xs">前往 Google Takeout：已預選「Chrome」（開新分頁）</a>
-                <div>✅ 進去後確認<b>只有「Chrome」被勾</b>。點它的「所有 Chrome 資料已包含」→「取消全選」→ <b>只勾「瀏覽記錄」</b>→ 確定。</div>
-                <div class="text-amber-400">這個連結我沒驗證過。如果進去後很多項目都被勾了，先按「取消全選」，再只勾「Chrome」。</div>
-              </div>
-            </div>
-
-            <div class="text-amber-400">⚠ 每次匯出前都看一下最下面的「預估大小」：應該是 <b>MB</b>。出現 GB 就代表還有東西沒取消（Gmail、雲端硬碟、相簿、YouTube 影片…）。</div>
+            <div class="text-amber-400">⚠ 每次匯出前都看一下最下面的「預估大小」：應該是 <b>MB</b>。出現 GB 就代表「包含所有活動資料」裡還有項目沒取消，或勾到其他產品了。</div>
 
             <div class="space-y-1.5">
               <div class="font-semibold text-[var(--text-main)]">③ 建立匯出，然後可以先離開</div>
-              <div class="leading-relaxed">按最下面「下一步」→ 傳送方式選「<b>透過電子郵件傳送下載連結</b>」、頻率「<b>匯出一次</b>」、類型「<b>.zip</b>」→「<b>建立匯出作業</b>」。Google 先寄的「已要求封存」是確認信，屬正常；等第二封「可供下載」的信，下載 .zip 後回到這裡，<b>直接選進上方框框</b>。有兩份（搜尋、Chrome）就<b>一起選</b>，網站會自動合併去重。手機請先下載到手機再選檔；電腦直接選下載資料夾裡的檔案即可。</div>
+              <div class="leading-relaxed">按最下面「下一步」→ 傳送方式選「<b>透過電子郵件傳送下載連結</b>」、頻率「<b>匯出一次</b>」、類型「<b>.zip</b>」→「<b>建立匯出作業</b>」。Google 先寄的「已要求封存」是確認信，屬正常；等第二封「可供下載」的信，下載 .zip 後回到這裡，<b>直接選進上方框框</b>。有多份就<b>一起選</b>，網站會自動合併去重。手機請先下載到手機再選檔；電腦直接選下載資料夾裡的檔案即可。</div>
             </div>
             <div>資料只在你的瀏覽器裡處理，不會上傳。</div>
           </div>
           <div class="lang-en hidden text-[11px] text-muted rounded-xl border border-[var(--border-color)] p-3 space-y-3">
-            <div class="font-bold accent-text">No file yet? Tick what you want, then export each one once</div>
+            <div class="font-bold accent-text">No file yet? Follow these steps, one export is enough</div>
             <div class="flex items-center gap-2"><label class="shrink-0">Google account to export</label><select data-authuser class="elevated text-[11px] px-2 py-1 rounded-lg border border-[var(--border-color)] min-w-0"><option value="">Automatic (default account)</option><option value="0">1st signed-in account</option><option value="1">2nd signed-in account</option><option value="2">3rd signed-in account</option></select></div>
 
             <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-2 leading-relaxed">
-              <div class="font-semibold text-[var(--text-main)]">1. Google Search (always)</div>
-              <label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" data-opt-chk="yt" class="accent-sky-400" /><span>Also include YouTube watch and search history (same export)</span></label>
+              <div class="font-semibold text-[var(--text-main)]">1. Export only "My Activity" (Search + Chrome + YouTube in one go)</div>
               <a href="https://takeout.google.com/settings/takeout/custom/myactivity" data-takeout-base="https://takeout.google.com/settings/takeout/custom/myactivity" target="_blank" rel="noopener" class="btn-primary block text-center px-3 py-2.5 rounded-lg text-xs">Open Google Takeout: "My Activity" preselected (new tab)</a>
-              <div>✅ Check that <b>only "My Activity" is ticked</b>. Open "All activity data included" → Deselect all → tick only "Search"<span data-opt-show="yt" class="hidden">and "YouTube"</span>. → OK.</div>
-              <div>✅ Keep the default format: <b>HTML is fine</b> (no need to change it; phones often do not show "Multiple formats"). On a computer you can switch to JSON for slightly faster reading.</div>
-            </div>
-
-            <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-2 leading-relaxed">
-              <label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" data-opt-chk="chrome" class="accent-sky-400" /><span class="font-semibold text-[var(--text-main)]">2. Also Chrome browsing history (optional, needs Chrome sync; a separate export)</span></label>
-              <div data-opt-show="chrome" class="hidden space-y-2">
-                <a href="https://takeout.google.com/settings/takeout/custom/chrome" data-takeout-base="https://takeout.google.com/settings/takeout/custom/chrome" target="_blank" rel="noopener" class="btn-primary block text-center px-3 py-2.5 rounded-lg text-xs">Open Google Takeout: "Chrome" preselected (new tab)</a>
-                <div>✅ Check that <b>only "Chrome" is ticked</b>. Open "All Chrome data included" → Deselect all → <b>tick only "BrowserHistory"</b> → OK.</div>
-                <div class="text-amber-400">I have not verified this link. If many items are ticked, press "Deselect all" and tick only "Chrome".</div>
-              </div>
+              <div>✅ Check that <b>only "My Activity" is ticked</b>. Leave every other product unticked.</div>
+              <div>✅ Under "My Activity" tap "<b>All activity data included</b>" → "<b>Deselect all</b>" → tick <b>only these three</b>: <b>Search</b>, <b>Chrome</b>, <b>YouTube</b> → OK. (Everything is ticked by default; skip this and the file gets huge.)</div>
+              <div>✅ Keep the default format: <b>HTML is fine</b> (phones often do not show "Multiple formats").</div>
+              <div class="text-[var(--text-muted)]">Note: Chrome inside "My Activity" only has browsing your Google account recorded. If Chrome looks thin, you can also export Chrome's "History" separately and drop both files in together (optional).</div>
             </div>
 
             <div class="text-amber-400">⚠ Before each export, check the "estimated size" at the bottom: it should be in <b>MB</b>. GB means something is still ticked (Gmail, Drive, Photos, YouTube videos…).</div>
 
             <div class="space-y-1.5">
               <div class="font-semibold text-[var(--text-main)]">3. Create the export, then you can leave</div>
-              <div class="leading-relaxed">Click "Next step" → delivery <b>Send download link via email</b>, frequency <b>Export once</b>, type <b>.zip</b> → <b>Create export</b>. Google first sends an "archive requested" confirmation email, which is normal. Wait for the second email saying your data is ready, download the .zip, come back and <b>pick it in the box above</b>. If you made two exports (Search, Chrome), <b>select both together</b>; they are merged and de-duplicated. On a phone, download to the phone first; on a computer just pick the file from your Downloads folder.</div>
+              <div class="leading-relaxed">Click "Next step" → delivery <b>Send download link via email</b>, frequency <b>Export once</b>, type <b>.zip</b> → <b>Create export</b>. Google first sends an "archive requested" confirmation email, which is normal. Wait for the second email saying your data is ready, download the .zip, come back and <b>pick it in the box above</b>. If you made more than one export, <b>select them all together</b>; they are merged and de-duplicated. On a phone, download to the phone first; on a computer just pick the file from your Downloads folder.</div>
             </div>
             <div>Your data stays in your browser and is never uploaded.</div>
           </div>
@@ -915,10 +900,24 @@
   <script>
     // ==================== 1. CONFIGURATION & TAXONOMY ====================
     const CATEGORIES = [
-      { id: 'life', name: '美食與生活日常', icon: '🍜', color: '#fbbf24', keywords: ['拉麵','咖啡','餐廳','美食','食譜','甜點','宵夜','早午餐','手搖','超市','穿搭','美妝','保養','寵物','貓','狗','居家','收納','家電','氣炸鍋','洗碗機','咖啡廳','料理','晚餐','午餐','早餐','火鍋','燒肉','牛排','壽司','小吃','夜市','便當','麵包','蛋糕','烘焙','滷肉','餃子','好吃','菜單','外送','foodpanda','ubereats','星巴克','路易莎','麥當勞','手沖','珍珠奶茶','飲料','雞肉','豬肉','牛肉','海鮮','雞蛋','炒飯','泡麵','怎麼煮','做法','髮型','剪髮','染髮','美甲','香水','口紅','粉底','防曬','洗面乳','面膜','護膚','化妝','外套','洋裝','包包','recipe','restaurant','cafe','coffee','food','貓咪','狗狗','飼料','貓砂','植物','盆栽','園藝','洗衣','蟑螂','家具','沙發','床墊','窗簾','ikea','咖啡豆','茶葉','啤酒','紅酒','威士忌','禮物','母親節','情人節','聖誕節','生日'] },
+      { id: 'life', name: '日常採買與生活雜項', icon: '🛍️', color: '#fbbf24', keywords: ['拉麵','咖啡','餐廳','美食','食譜','甜點','宵夜','早午餐','手搖','超市','穿搭','美妝','保養','寵物','貓','狗','居家','收納','家電','氣炸鍋','洗碗機','咖啡廳','料理','晚餐','午餐','早餐','火鍋','燒肉','牛排','壽司','小吃','夜市','便當','麵包','蛋糕','烘焙','滷肉','餃子','好吃','菜單','外送','foodpanda','ubereats','星巴克','路易莎','麥當勞','手沖','珍珠奶茶','飲料','雞肉','豬肉','牛肉','海鮮','雞蛋','炒飯','泡麵','怎麼煮','做法','髮型','剪髮','染髮','美甲','香水','口紅','粉底','防曬','洗面乳','面膜','護膚','化妝','外套','洋裝','包包','recipe','restaurant','cafe','coffee','food','貓咪','狗狗','飼料','貓砂','植物','盆栽','園藝','洗衣','蟑螂','家具','沙發','床墊','窗簾','ikea','咖啡豆','茶葉','啤酒','紅酒','威士忌','禮物','母親節','情人節','聖誕節','生日'] },
+      { id: 'food', name: '美食與餐飲', icon: '🍽️', color: '#eab308', keywords: [] },
+      { id: 'beauty', name: '美妝與穿搭', icon: '💄', color: '#f9a8d4', keywords: [] },
+      { id: 'pets_family', name: '寵物、親子與節慶', icon: '🐾', color: '#fdba74', keywords: [] },
+      { id: 'home', name: '居家、家電與房產', icon: '🏠', color: '#86efac', keywords: [] },
+      { id: 'cars', name: '汽機車與車輛', icon: '🚗', color: '#a5b4fc', keywords: [] },
+      { id: 'ai', name: 'AI 與生成式工具', icon: '🤖', color: '#06b6d4', keywords: [] },
+      { id: 'programming', name: '程式與開發', icon: '🧑‍💻', color: '#14b8a6', keywords: [] },
+      { id: 'career', name: '職涯與求職', icon: '💼', color: '#3b82f6', keywords: [] },
+      { id: 'gaming', name: '遊戲與電競', icon: '🎮', color: '#a855f7', keywords: [] },
+      { id: 'anime', name: '動漫與二次元', icon: '🎌', color: '#ec4899', keywords: [] },
+      { id: 'music', name: '音樂與演唱會', icon: '🎵', color: '#d946ef', keywords: [] },
+      { id: 'books', name: '閱讀與書籍', icon: '📖', color: '#84cc16', keywords: [] },
+      { id: 'art_design', name: '攝影、藝術與設計', icon: '🎨', color: '#fb7185', keywords: [] },
+      { id: 'hobby', name: '興趣與手作', icon: '🧶', color: '#ca8a04', keywords: [] },
       { id: 'travel', name: '旅遊與交通探索', icon: '✈️', color: '#34d399', keywords: ['日本','東京','大阪','京都','北海道','沖繩','韓國','首爾','釜山','泰國','曼谷','新加坡','香港','澳門','越南','歐洲','瑞士','巴黎','倫敦','美國','紐約','台南','台中','高雄','花蓮','台東','墾丁','宜蘭','日月潭','阿里山','九份','貓空','露營','機票','飯店','酒店','民宿','住宿','景點','行程','高鐵','台鐵','火車','客運','公車','捷運','路線','自由行','護照','簽證','行李','租車','航班','機場','航空','長榮','華航','虎航','免稅','旅遊','旅行','出國','海外','tour','travel','hotel','flight','airbnb','booking','agoda','klook','kkday','youbike','ubike','登機','入境','落地簽','雪場','滑雪','海邊','海灘','夜景','親子景點'] },
-      { id: 'entertainment', name: '影劇、音樂與遊戲', icon: '🎬', color: '#e879f9', keywords: ['電影','影評','netflix','disney','韓劇','日劇','美劇','陸劇','演唱會','音樂祭','spotify','youtube','podcast','歌詞','動畫','動漫','漫畫','小說','遊戲','switch','ps5','steam','攻略','樂團','追劇','mv','綜藝','實況','twitch','直播','新歌','專輯','歌手','偶像','演員','預告','票房','上映','戲院','影城','原神','lol','英雄聯盟','傳說對決','寶可夢','手遊','minecraft','roblox','valorant','apex','cosplay','vtuber','hololive','bilibili','kkbox','電影票','劇情','結局','第二季','season','episode','ost','原聲帶','lyrics','music video','official video','trailer','anime','manga','game','gameplay','walkthrough','遊戲王','卡牌','桌遊','盲盒','扭蛋'] },
-      { id: 'work_tech', name: '職場、科技與數位工具', icon: '💻', color: '#38bdf8', keywords: ['excel','powerpoint','簡報','notion','ai','gemini','chatgpt','claude','copilot','midjourney','openai','prompt','提示詞','python','java','javascript','程式','程式碼','api','github','報錯','error','iphone','android','macbook','筆電','電腦','耳機','相機','wifi','履歷','面試','求職','工作','104','1111','快捷鍵','效率','word','docx','pdf','vpn','chrome','windows','linux','mac','ios','app','軟體','更新','驅動','藍牙','螢幕','鍵盤','滑鼠','顯卡','cpu','gpu','ram','ssd','路由器','印表機','手機','平板','airpods','pixel','samsung','三星','小米','華為','asus','華碩','acer','sony','canon','設定','安裝','下載','google drive','google docs','sheets','表單','vlookup','sql','css','html','react','docker','git','bug','debug','stackoverflow','stack overflow','勞基法','特休','加班','離職','資遣','年終','請假','職涯','自傳','linkedin','出差','簡報模板','canva','figma','photoshop','ps','lightroom','premiere','剪輯','capcut','設計'] },
+      { id: 'entertainment', name: '影劇與影音娛樂', icon: '🎬', color: '#e879f9', keywords: ['電影','影評','netflix','disney','韓劇','日劇','美劇','陸劇','演唱會','音樂祭','spotify','youtube','podcast','歌詞','動畫','動漫','漫畫','小說','遊戲','switch','ps5','steam','攻略','樂團','追劇','mv','綜藝','實況','twitch','直播','新歌','專輯','歌手','偶像','演員','預告','票房','上映','戲院','影城','原神','lol','英雄聯盟','傳說對決','寶可夢','手遊','minecraft','roblox','valorant','apex','cosplay','vtuber','hololive','bilibili','kkbox','電影票','劇情','結局','第二季','season','episode','ost','原聲帶','lyrics','music video','official video','trailer','anime','manga','game','gameplay','walkthrough','遊戲王','卡牌','桌遊','盲盒','扭蛋'] },
+      { id: 'work_tech', name: '數位工具與 3C', icon: '💻', color: '#38bdf8', keywords: ['excel','powerpoint','簡報','notion','ai','gemini','chatgpt','claude','copilot','midjourney','openai','prompt','提示詞','python','java','javascript','程式','程式碼','api','github','報錯','error','iphone','android','macbook','筆電','電腦','耳機','相機','wifi','履歷','面試','求職','工作','104','1111','快捷鍵','效率','word','docx','pdf','vpn','chrome','windows','linux','mac','ios','app','軟體','更新','驅動','藍牙','螢幕','鍵盤','滑鼠','顯卡','cpu','gpu','ram','ssd','路由器','印表機','手機','平板','airpods','pixel','samsung','三星','小米','華為','asus','華碩','acer','sony','canon','設定','安裝','下載','google drive','google docs','sheets','表單','vlookup','sql','css','html','react','docker','git','bug','debug','stackoverflow','stack overflow','勞基法','特休','加班','離職','資遣','年終','請假','職涯','自傳','linkedin','出差','簡報模板','canva','figma','photoshop','ps','lightroom','premiere','剪輯','capcut','設計'] },
       { id: 'learning', name: '學習、語言與知識', icon: '📚', color: '#818cf8', keywords: ['英文','日文','韓文','多益','toeic','jlpt','ielts','雅思','托福','toefl','單字','文法','考照','駕照','原理','歷史','科普','書籍','讀書心得','為什麼','教學','維基','wikipedia','公式','論文','課程','學測','指考','分科測驗','大學','研究所','碩士','博士','獎學金','留學','選課','作業','報告','成績','期中','期末','考試','考古題','解答','國文','數學','物理','化學','生物','地理','公民','微積分','線性代數','統計','定義','意思','什麼意思','差別','英文怎麼說','日文怎麼說','翻成','例句','同義詞','發音','duolingo','coursera','udemy','hahow','khan','dictionary','meaning','definition','synonym','grammar','vocabulary','lecture','course','tutorial','學習','讀書','筆記','證照','國考','公職','教甄','補習','線上課程','ted'] },
       { id: 'wellness', name: '運動、健身與步調', icon: '🏃', color: '#f472b6', keywords: ['慢跑','跑步','重訓','健身','瑜珈','伸展','登山','步道','單車','游泳','熱量','蛋白質','減脂','增肌','睡眠','冥想','馬拉松','跑鞋','運動','體脂','深蹲','硬舉','臥推','核心','皮拉提斯','有氧','間歇','健走','爬山','騎車','自行車','路跑','三鐵','bmi','卡路里','營養','維他命','保健','益生菌','乳清','fitness','workout','gym','yoga','running','marathon','strava','garmin','apple watch','腰痛','肩頸','痠痛','放鬆','舒壓'] },
       { id: 'finance_shop', name: '理財與金融', icon: '📈', color: '#fb923c', keywords: ['股票','etf','美股','0050','0056','定期定額','匯率','日幣','美金','信用卡','回饋','活存','定存','記帳','投資','基金','理財','保險','退休金','勞退','債券','股息','殖利率','台積電','大盤','加密','比特幣','bitcoin','crypto','btc','eth','tradingview','cmoney','證券','券商','開戶','匯款','轉帳','利率','房貸','稅','綜所稅','所得稅','發票','統一發票','對獎','stock','invest','finance','mortgage','tax','dividend'] },
@@ -926,7 +925,7 @@
       { id: 'news', name: '新聞與時事', icon: '📰', color: '#a3e635', keywords: ['新聞','選舉','投票','總統','立法院','立委','颱風','地震','停班停課','颱風假','天災','災情','車禍','火災','詐騙','爆料','頭條','政策','法案','公投','罷免','疫情','確診','烏克蘭','俄羅斯','以色列','巴勒斯坦','中國','兩岸','川普','拜登','經濟','通膨','升息','缺水','缺電','停電','限電','寒流','空汙','空氣品質','氣象署','氣象局','news','breaking','election','president','war','earthquake','typhoon','ukraine','trump'] },
       { id: 'social', name: '社群與網路文化', icon: '💬', color: '#f43f5e', keywords: ['ig','instagram','threads','facebook','fb','臉書','twitter','推特','x.com','tiktok','抖音','小紅書','reddit','discord','telegram','line','ptt','dcard','plurk','噗浪','貼文','限動','限時動態','迷因','meme','網紅','youtuber','直播主','追蹤','粉絲','私訊','交友','tinder','聊天室','群組','貼圖','pinterest','tumblr','mastodon','bluesky','爆料公社','靠北','社團'] },
       { id: 'sports', name: '運動賽事', icon: '🏀', color: '#c084fc', keywords: ['nba','mlb','nfl','wbc','世界盃','世足','中華職棒','職棒','cpbl','棒球','籃球','足球','排球','網球','羽球','桌球','高爾夫','賽程','比分','戰績','轉播','季後賽','總冠軍','奧運','亞運','大聯盟','大谷','林書豪','pba','sbl','t1','hbl','f1','賽車','拳擊','ufc','格鬥','olympic','score','standings','playoffs','premier league','英超','西甲','歐冠','champions league','epl','fifa','espn'] },
-      { id: 'services', name: '行政、居家與車輛事務', icon: '🏛️', color: '#a8a29e', keywords: ['戶政','戶籍','身分證','護照換發','健保','勞保','國民年金','監理站','驗車','牌照稅','燃料稅','罰單','違規','交通部','公路局','郵局','宅配','包裹','物流','黑貓','新竹物流','7-11','全家','超商取貨','電費','水費','瓦斯','網路費','電信','中華電信','遠傳','台灣大哥大','門號','續約','裝潢','房價','買房','賣房','房屋','實價登錄','社區','管委會','租約','房東','搬家','水電','維修','修理','冷氣','熱水器','機車','汽車','車款','中古車','油價','加油','強制險','公司登記','統編','電子發票','法律','律師','合約','存證信函','民法','刑法','勞動部','登記','證明','謄本','公所','區公所','政府','出生證明','兵役','役男','自然人憑證','mydata','etag','e-tag'] },
+      { id: 'services', name: '行政與證件事務', icon: '🏛️', color: '#a8a29e', keywords: ['戶政','戶籍','身分證','護照換發','健保','勞保','國民年金','監理站','驗車','牌照稅','燃料稅','罰單','違規','交通部','公路局','郵局','宅配','包裹','物流','黑貓','新竹物流','7-11','全家','超商取貨','電費','水費','瓦斯','網路費','電信','中華電信','遠傳','台灣大哥大','門號','續約','裝潢','房價','買房','賣房','房屋','實價登錄','社區','管委會','租約','房東','搬家','水電','維修','修理','冷氣','熱水器','機車','汽車','車款','中古車','油價','加油','強制險','公司登記','統編','電子發票','法律','律師','合約','存證信函','民法','刑法','勞動部','登記','證明','謄本','公所','區公所','政府','出生證明','兵役','役男','自然人憑證','mydata','etag','e-tag'] },
       { id: 'daily_tools', name: '日常工具與查詢', icon: '🧰', color: '#67e8f9', keywords: ['天氣','氣溫','紫外線','降雨','weather','翻譯','translate','計算機','計算','換算','時差','現在幾點','幾點','倒數','計時','鬧鐘','時間','日期','農曆','國定假日','連假','行事曆','補班','星期','節日','幾月','幾歲','怎麼去','地圖','google map','maps','營業時間','電話','客服','官網','登入','login','sign in','註冊','speedtest','測速','ip','qr code','qrcode','縮網址','轉檔','壓縮','converter','calculator','timer','stopwatch','時刻表','班次','末班車','首班車','google','gmail','信箱','email','e-mail','雲端','drive','隨身碟'] },
       { id: 'other', name: '其他綜合探索', icon: '🔍', color: '#94a3b8', keywords: [] }
     ];
@@ -948,6 +947,31 @@
       services: '戶口名簿|印章|印鑑|遷戶口|結婚登記|離婚|繼承|遺產稅|贈與稅|房屋稅|地價稅|契稅|土地|建照|使用執照|公寓|電梯|漏水|壁癌|抓漏|水管|馬桶|瓦斯桶|天然氣|太陽能|電表|度數|帳單|繳費|超商繳費|罰款|罰鍰|行照|汽機車|車牌|過戶|中古機車|機車行|機車保養|換機油|輪胎|電瓶|洗車|停車|停車場|紅線|拖吊|事故|保險理賠|理賠|保單|勞資|勞檢|勞動法|租賃|押金|退租|修繕|管理費|社區公約|鄰居|噪音|垃圾|資源回收|垃圾車|大型家具|掛號|郵資|匯票|國際包裹|寄件|收件|查件|店到店|賣貨便|宅急便|順豐|ups|fedex|dhl|辦理|申辦|補發|換發|工本費|護照辦理|護照換發|護照過期|簽證辦理|旅行文件|申請書|表格下載|insurance|car|license|registration|permit|tax return|visa application|lawyer|contract|landlord|tenant|plumber|electrician|repair|renew',
       daily_tools: '日曆|週數|幾週|今天幾號|農民曆|黃道吉日|年曆|倒數計時|碼表|單位|英呎|公分|磅|英吋|攝氏|華氏|進制|密碼產生器|隨機|骰子|抽籤|轉盤|小工具|線上|免費|免安裝|在線|線上轉檔|圖片壓縮|去背|pdf合併|pdf轉word|錄音|錄影|螢幕錄影|螢幕截圖|截圖|條碼|掃描|文字辨識|ocr|語音轉文字|字數統計|字數|字典|查字|注音查詢|經緯度|座標|海拔|時區|來電|區碼|國碼|phone number|address|hours|how many|how much|convert|calculator|timer|clock|time zone|currency|translate|dictionary|spell|pdf|online tool|free tool|generator|download|login|sign up|website|map|directions|route'
     };
+    // Finer categories split out of "life" and "services"
+    const SPLIT_DEFS = {
+      food: ['拉麵','咖啡','餐廳','美食','食譜','甜點','宵夜','早午餐','手搖','咖啡廳','料理','晚餐','午餐','早餐','火鍋','燒肉','牛排','壽司','小吃','夜市','便當','麵包','蛋糕','烘焙','滷肉','餃子','好吃','菜單','外送','foodpanda','ubereats','星巴克','路易莎','麥當勞','手沖','珍珠奶茶','飲料','雞肉','豬肉','牛肉','海鮮','雞蛋','炒飯','泡麵','怎麼煮','做法','recipe','restaurant','cafe','coffee','food','咖啡豆','茶葉','啤酒','紅酒','威士忌','肯德基','摩斯','達美樂','必勝客','拿坡里','鼎泰豐','一蘭','壽司郎','爭鮮','王品','瓦城','麻古','五十嵐','清心','大苑子','可不可','迷客夏','珍煮丹','食材','調味','醬油','涼拌','粥','煎','滷','燉','蒸','炒','烤','cook','cooking','dinner','lunch','breakfast','pizza','burger','sushi','ramen','noodle','steak','dessert','bakery','bread','cake','cookie','coffee shop','tea','wine','beer','cocktail','boil','fry','bake','roast','grill','egg','eggs','chicken','beef','pork','rice','pasta','soup','salad','sauce','snack','下午茶','煮飯','水量','年菜','月餅','粽子','烤肉','喜餅','便利商店美食','宵夜推薦','訂位','吃到飽','自助餐','早餐店','麵店','牛肉麵','滷肉飯','雞排','鹽酥雞','臭豆腐','蚵仔煎','珍奶','奶茶','咖哩','義大利麵','披薩','漢堡','炸雞','烤鴨','鍋物','涮涮鍋','麻辣','甜甜圈','冰淇淋','布丁','提拉米蘇','可頌','吐司','貝果'],
+      beauty: ['穿搭','美妝','保養','髮型','剪髮','染髮','美甲','香水','口紅','粉底','防曬','洗面乳','面膜','護膚','化妝','外套','洋裝','包包','化妝品','唇膏','眼影','睫毛','精華液','乳液','洗髮','護髮','髮蠟','理髮','燙髮','髮色','指甲油','香氛','蠟燭','擴香','衣物','襪子','內衣','睡衣','羽絨','skincare','makeup','haircut','fashion','outfit','dress','衣服','褲子','裙子','球鞋','靴子','手錶','首飾','項鍊','耳環','戒指','眼鏡','隱形眼鏡','刮鬍','脫毛','香水推薦','彩妝','卸妝','眉毛','睫毛膏','腮紅','氣墊','美白','抗老','痘痘','毛孔','髮廊','美髮','沙龍','穿搭靈感','ootd','lookbook'],
+      pets_family: ['寵物','貓','狗','貓咪','狗狗','飼料','貓砂','倉鼠','兔子','魚缸','烏龜','鸚鵡','領養','結紮','寵物旅館','寵物友善','貓飼料','狗飼料','帶小孩','親子','寶寶','嬰兒','副食品','尿布','奶粉','童裝','婚禮','婚紗','伴娘','求婚','約會','紀念日','慶生','派對','禮盒','伴手禮','禮物','母親節','情人節','聖誕節','生日','紅包','cat','dog','pet','puppy','kitten','幼兒園','托嬰','育兒','孕期','懷孕','坐月子','嬰兒車','安全座椅','繪本','兒童','小孩','爸媽','父親節','結婚','喜帖','蜜月','寵物醫院','柴犬','柯基','黃金獵犬','布偶貓','橘貓','倉鼠籠','貓跳台','遛狗'],
+      home: ['居家','收納','家電','氣炸鍋','洗碗機','家具','沙發','床墊','窗簾','ikea','宜家','書櫃','組裝','櫃子','書桌','椅子','桌子','層架','清淨機','空氣清淨機','吹風機','電暖器','烘碗機','咖啡機','電動牙刷','電視','洗脫烘','冰箱','微波','烤箱','電鍋','果汁機','吸塵器','掃地機器人','洗衣機','烘衣機','除濕機','電風扇','清潔劑','去污','小蘇打','除臭','發霉','毛巾','植物','盆栽','園藝','植栽','多肉','觀葉','種菜','陽台','洗衣','蟑螂','clean','laundry','furniture','裝潢','房價','買房','賣房','房屋','實價登錄','社區','管委會','租約','房東','搬家','水電','維修','修理','冷氣','熱水器','漏水','壁癌','抓漏','水管','馬桶','瓦斯桶','天然氣','太陽能','電表','公寓','電梯','建照','使用執照','土地','修繕','退租','押金','管理費','租賃','燈具','燈泡','插座','延長線','收納盒','衣架','床單','棉被','枕頭','地毯','窗戶','紗窗','門鎖','保險箱','室內設計','系統櫃','木工','油漆','壁紙','磁磚','地板','衛浴','廚房','浴室','陽台花園','除蟲','白蟻','除螨','洗地','清潔','打掃','斷捨離'],
+      ai: ['ai','chatgpt','gpt','gemini','claude','copilot','midjourney','openai','prompt','提示詞','stable diffusion','llm','大型語言模型','生成式','ai繪圖','ai工具','deepseek','perplexity','kimi','grok','文心一言','通義千問','sora','runway','suno','ai影片','ai音樂','comfyui','lora','langchain','hugging face','huggingface','ollama','本地模型','微調','fine-tune','embedding','神經網路','人工智慧','ai取代','gpt-4','gpt4','gpt-5','dall-e','dalle','notebooklm'],
+      career: ['履歷','面試','求職','工作','104','1111','勞基法','特休','加班','離職','資遣','年終','請假','職涯','自傳','linkedin','出差','職缺','轉職','實習','外商','新創','辭職','推薦信','英文履歷','履歷表','面談','副業','創業','接案','自由工作者','上班','下班','老闆','同事','主管','考績','升遷','加薪','錄取通知','offer','job','resume','interview','career','人資','職場','被資遣','失業','就業','打工','兼職','工讀','外包','遠端工作','remote job','cakeresume','yes123','indeed','glassdoor'],
+      programming: ['python','java','javascript','程式','程式碼','api','github','報錯','error','sql','css','html','react','docker','git','bug','debug','stackoverflow','stack overflow','leetcode','演算法','資料結構','c++','c#','rust','golang','php','swift','kotlin','flutter','vue','angular','node','npm','typescript','django','flask','fastapi','tensorflow','pytorch','機器學習','深度學習','資料分析','pandas','numpy','爬蟲','regex','json','xml','bash','shell','linux','ubuntu','vscode','vim','jupyter','colab','kaggle','postgres','mysql','mongodb','redis','nginx','kubernetes','k8s','devops','api key','graphql','webpack','vite','tailwind','bootstrap','前端','後端','全端','資料庫','框架','函式','變數','陣列','迴圈','編譯','部署','伺服器','dns','ssl','wordpress','wix','架站','網域'],
+      gaming: ['遊戲','switch','ps5','steam','攻略','原神','lol','英雄聯盟','傳說對決','寶可夢','手遊','minecraft','roblox','valorant','apex','電玩','遊戲主機','xbox','playstation','任天堂','splatoon','斯普拉遁','明日方舟','崩壞','星穹鐵道','絕區零','鳴潮','碧藍航線','第五人格','哈迪斯','空洞騎士','泰拉瑞亞','terraria','星露谷','stardew','文明帝國','俠盜獵車手','gta','決勝時刻','要塞英雄','fortnite','當個創世神','糖豆人','爐石戰記','暗黑破壞神','魔獸世界','惡靈古堡','只狼','黑暗靈魂','黑神話','悟空','艾爾登法環','薩爾達','瑪利歐','動物森友會','動森','皮克敏','楓之谷','天堂m','王者榮耀','最終幻想','勇者鬥惡龍','魔物獵人','怪物獵人','神奇寶貝','遊戲王','卡牌','esports','dlc','patch notes','tier list','build guide','walkthrough','boss','game','gameplay','gamer','gaming','電競','抽卡','副本','裝備','角色養成','配隊','天梯','排位','段位','mod','speedrun','實況主','twitch','巴哈姆特'],
+      anime: ['動畫','動漫','漫畫','輕小說','番劇','新番','鬼滅之刃','鬼滅','葬送的芙莉蓮','芙莉蓮','咒術迴戰','蠟筆小新','進擊的巨人','孤獨搖滾','間諜家家酒','鏈鋸人','怪獸8號','名偵探柯南','柯南','海賊王','航海王','七龍珠','火影忍者','我的英雄學院','排球少年','灌籃高手','藍色監獄','我推的孩子','刀劍神域','魔法少女','福音戰士','哆啦a夢','櫻桃小丸子','吉卜力','宮崎駿','新海誠','你的名字','天氣之子','鈴芽之旅','anime','manga','cosplay','coser','vtuber','hololive','bilibili','b站','漫展','同人','周邊','聲優','動畫瘋','crunchyroll','輕改','漫改','漫畫更新','最新話','pixiv','二次元','公仔','模型','盲盒','扭蛋','手辦','一番賞'],
+      music: ['演唱會','音樂祭','spotify','歌詞','樂團','mv','新歌','新專輯','專輯','歌手','ost','原聲帶','lyrics','music video','official video','周杰倫','林俊傑','陳奕迅','五月天','蔡依林','張惠妹','阿妹','鄧紫棋','周興哲','告五人','茄子蛋','蘇打綠','林宥嘉','田馥甄','張學友','王力宏','薛之謙','周華健','伍佰','盧廣仲','黃明志','李榮浩','毛不易','華晨宇','米津玄師','yoasobi','宇多田光','bts','blackpink','newjeans','aespa','twice','seventeen','stray kids','le sserafim','防彈少年團','泰勒絲','taylor swift','adele','billie eilish','coldplay','酷玩','ed sheeran','bruno mars','dua lipa','the weeknd','drake','lady gaga','beyonce','音樂','歌曲','歌單','演奏','吉他','鋼琴譜','五線譜','琴譜','和弦','ukulele','烏克麗麗','鋼琴','小提琴','樂器','入門曲','樂譜','熱門歌曲','song','album','concert','tour dates','band','singer','soundtrack','kkbox','apple music','電台','廣播','翻唱','混音','remix','編曲','作曲','fl studio','ableton','拇指琴','爵士','搖滾','嘻哈','古典樂','演唱','live house','售票','拓元','kktix','tixcraft','年代售票','兩廳院'],
+      books: ['書單','小說','作者','電子書','書評','讀書會','出版','散文','詩集','文學','繁體中文版','ebook','kindle','readmoo','金石堂','新書','暢銷書','推理小說','村上春樹','東野圭吾','金庸','三毛','張愛玲','三體','劉慈欣','百年孤寂','人類大歷史','原子習慣','富爸爸','小王子','紅樓夢','西遊記','水滸傳','三國演義','讀後感','書摘','有聲書','audible','book','novel','author','library','圖書館','借書','還書','書店','獨立書店','書展','閱讀','閱讀心得','閱讀清單','goodreads','雜誌','週刊'],
+      art_design: ['攝影','繪畫','插畫','設計','展覽','美術館','字體','色票','配色','procreate','素材','相機','構圖','修圖','攝影棚','底片','鏡頭','單眼','微單','fujifilm','富士','leica','拍照技巧','人像','風景攝影','街拍','攝影師','畫畫','素描','水彩','油畫','線稿','上色','板繪','數位繪圖','clip studio','blender','3d建模','建模','動態圖形','after effects','illustrator','indesign','ui設計','平面設計','logo設計','海報','排版','字型','免費字體','圖庫','unsplash','pexels','藝術','藝術家','畫展','特展','博物館','雕塑','陶藝','書法','篆刻','設計靈感','behance','dribbble'],
+      hobby: ['手作','編織','鉤織','毛線','刺繡','縫紉','拼布','皮革','木工','鋼彈','樂高','lego','釣魚','釣具','集郵','收藏','集卡','寶可夢卡','球卡','盆景','水草','養魚','蘭花','手帳','紙膠帶','文具','鋼筆','墨水','茶道','烘豆','釀酒','自釀','調酒','模型漆','塗裝','拼圖','積木','桌遊','桌上遊戲','密室逃脫','飛鏢','撞球','保齡球','溜冰','直排輪','古著','二手店','跳蚤市場','手工皂','蠟燭製作','diy','自己做','手工','木作','遙控車','無人機','空拍','fpv'],
+      cars: ['機車','汽車','車款','中古車','油價','加油','強制險','驗車','牌照稅','燃料稅','罰單','違規','監理站','行照','汽機車','車牌','過戶','中古機車','機車行','機車保養','換機油','輪胎','電瓶','洗車','停車','停車場','紅線','拖吊','事故','保險理賠','理賠','etag','e-tag','行車紀錄器','車貸','租賃車','電動車','特斯拉','gogoro','摩托車','重機','安全帽','雨衣','車險','試乘','新車','里程','保養廠','貼膜','隔熱紙','倒車','導航','汽車保險','駕駛','car','motorcycle','scooter','tire','oil change']
+    };
+    function applySplitCategories() {
+      const byId = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+      for (const [id, words] of Object.entries(SPLIT_DEFS)) {
+        const set = new Set(words.map(w => w.toLowerCase()));
+        ['life', 'services', 'entertainment', 'work_tech'].forEach(src => { byId[src].keywords = byId[src].keywords.filter(k => !set.has(k)); });
+        byId[id].keywords = Array.from(set);
+      }
+    }
     function mergeCategoryExtras() {
       CATEGORIES.forEach(c => {
         const ex = CATEGORY_EXTRA[c.id];
@@ -958,6 +982,7 @@
       });
     }
     mergeCategoryExtras();
+    applySplitCategories();
 
     // Domain -> category (strong signal for clicked pages / Chrome history)
     const DOMAIN_MAP = {
@@ -973,6 +998,9 @@
       wellness: ['strava.com','garmin.com','myfitnesspal.com','fitbit.com','nike.com/nrc','healthline.com','runnersworld.com','tw.running.biji.co','biji.co','hiking.biji.co'],
       sports: ['espn.com','nba.com','mlb.com','cpbl.com.tw','sportsv.net','tw.sports.yahoo.com','fifa.com','olympics.com','uefa.com','sports.yahoo.com','livescore.com','sofascore.com','flashscore.com','statmuse.com','baseball-reference.com'],
       services: ['post.gov.tw','nhi.gov.tw','8891.com.tw','sinyi.com.tw','591.com.tw','yes319.com','hbhousing.com.tw','houseprice.tw','mvdis.gov.tw','etax.nat.gov.tw','e-service.gov.tw','dgbas.gov.tw','cht.com.tw','fetnet.net','taiwanmobile.com','tpcjob.com','tcat.com.tw','e-can.com.tw','taiwanpost','twipost','ezpay.com.tw','moj.gov.tw','mol.gov.tw'],
+      food: ['ifoodie.tw','cookpad.com','icook.tw','opentable.com','inline.app','ubereats.com','foodpanda.com','foodpanda.com.tw','tabelog.com'],
+      home: ['sinyi.com.tw','591.com.tw','yes319.com','hbhousing.com.tw','houseprice.tw','ikea.com.tw'],
+      cars: ['8891.com.tw','mvdis.gov.tw','gogoro.com','tesla.com','yamaha-motor.com.tw'],
       daily_tools: ['translate.google.com','mail.google.com','gmail.com','calendar.google.com','cwa.gov.tw','weather.com','accuweather.com','speedtest.net','deepl.com','ip.sb','whatismyipaddress.com','timeanddate.com','time.is','convertio.co','ilovepdf.com','smallpdf.com','tinyurl.com','qrcode-monkey.com','remove.bg','myaccount.google.com','accounts.google.com','login.live.com','weather.gov.tw','pmc.moenv.gov.tw','airtw.moenv.gov.tw']
     };
     const DOMAIN_SUFFIX = [['.gov.tw', 'services'], ['.gov', 'services'], ['.edu.tw', 'learning'], ['.edu', 'learning'], ['.ac.jp', 'learning'], ['.ac.uk', 'learning']];
@@ -995,7 +1023,11 @@
       ['learning', /edu|school|univ|college|learn|course|study|wiki|academy|dict/],
       ['wellness', /health|fitness|yoga|diet|workout|gym/],
       ['sports', /sport|league|soccer|baseball|basketball/],
-      ['life', /food|recipe|cook|cafe|coffee|kitchen|pet|garden|beauty|fashion|baby/],
+      ['food', /food|recipe|cook|cafe|coffee|kitchen|restaurant/],
+      ['beauty', /beauty|fashion|makeup|style/],
+      ['pets_family', /pet|baby|kids|family/],
+      ['home', /garden|furniture|decor|realty|house/],
+      ['cars', /auto|motor|car/],
       ['work_tech', /code|dev|tech|cloud|soft|data|cyber|digital|3c|computer|hosting|docs\./],
       ['social', /blog|forum|bbs|chat|community|social|meme/],
       ['daily_tools', /weather|map|calc|translate|convert|tool|generator|timer/],
@@ -1026,8 +1058,8 @@
 
     const PRIVACY_PRESETS = [
       { id: 'medical', label: '醫療與健康', keywords: ['症狀', '體檢', '醫院', '診所', '副作用', '失眠', '焦慮', '看醫生', '藥局', '血壓', '皮膚科'] },
-      { id: 'location', label: '住址與定位', keywords: ['地址', '郵遞區號', '租屋', '我家', '住家', '附近'] },
-      { id: 'money', label: '帳務與薪資', keywords: ['薪水', '報稅', '銀行', '帳號', '密碼', '信用卡', '貸款', '餘額'] },
+      { id: 'location', label: '住址與定位', keywords: ['地址', '郵遞區號', '租屋', '我家', '住家'] },
+      { id: 'money', label: '帳務與薪資', keywords: ['薪水', '帳號', '密碼', '餘額', '存款'] },
       { id: 'personal', label: '私密 / 尷尬詞彙', keywords: ['暗戀', '分手', '怎麼告白', '算命', '星座配對', '私密'] }
     ];
 
@@ -1057,7 +1089,7 @@
     const state = {
       rawRecords: [],
       catRules: [],
-      excludeOther: true,
+      excludeOther: false,
       lastReport: null,
       isDemo: true,
       filteredRecords: [],
@@ -1079,7 +1111,7 @@
         logPage: 1
       },
       privacy: {
-        mode: 'hide', // 'hide' | 'mask'
+        mode: 'mask', // 'hide' | 'mask'  (mask keeps counts, hides the words)
         presets: new Set(['medical', 'location', 'money', 'personal']),
         customWords: []
       },
@@ -1109,7 +1141,7 @@
         heatTitle: '24 小時 × 星期作息熱力圖', nightTitle: '深夜搜尋檔案（00:00–04:00）',
         logsTitle: '搜尋與點擊明細檢索',
         defaultName: '我的搜尋宇宙', defaultTagline: '從搜尋紀錄看見獨一無二的好奇心軌跡',
-        catNames: { life: '美食與生活日常', travel: '旅遊與交通探索', entertainment: '影劇、音樂與遊戲', work_tech: '職場、科技與數位工具', learning: '學習、語言與知識', wellness: '運動、健身與步調', finance_shop: '理財與金融', shopping: '網購與比價', news: '新聞與時事', social: '社群與網路文化', sports: '運動賽事', services: '行政、居家與車輛事務', daily_tools: '日常工具與查詢', other: '其他綜合探索' },
+        catNames: { life: '日常採買與生活雜項', food: '美食與餐飲', ai: 'AI 與生成式工具', programming: '程式與開發', career: '職涯與求職', gaming: '遊戲與電競', anime: '動漫與二次元', music: '音樂與演唱會', books: '閱讀與書籍', art_design: '攝影、藝術與設計', hobby: '興趣與手作', beauty: '美妝與穿搭', pets_family: '寵物、親子與節慶', home: '居家、家電與房產', cars: '汽機車與車輛', travel: '旅遊與交通探索', entertainment: '影劇與影音娛樂', work_tech: '數位工具與 3C', learning: '學習、語言與知識', wellness: '運動、健身與步調', finance_shop: '理財與金融', shopping: '網購與比價', news: '新聞與時事', social: '社群與網路文化', sports: '運動賽事', services: '行政與證件事務', daily_tools: '日常工具與查詢', other: '其他綜合探索' },
         tiers: { 1: '初探新手', 2: '入門學徒', 3: '熟練玩家', 4: '領域專家', 5: '宗師級大師' }
       },
       en: {
@@ -1131,7 +1163,7 @@
         heatTitle: '24-Hour × Weekday Activity Heatmap', nightTitle: 'Late-Night Dossier (00:00–04:00)',
         logsTitle: 'Searchable Activity Log',
         defaultName: 'My Search Universe', defaultTagline: 'Uncover your unique curiosity footprint from search history',
-        catNames: { life: 'Food & Everyday Life', travel: 'Travel & Mobility', entertainment: 'Movies, Music & Games', work_tech: 'Work, Tech & AI Tools', learning: 'Learning & Languages', wellness: 'Fitness & Wellness', finance_shop: 'Finance & Money', shopping: 'Online Shopping & Deals', news: 'News & Current Events', social: 'Social Media & Web Culture', sports: 'Sports & Matches', services: 'Admin, Home & Vehicles', daily_tools: 'Everyday Tools & Lookups', other: 'General Exploration' },
+        catNames: { life: 'Daily Shopping & Misc', food: 'Food & Dining', ai: 'AI & Generative Tools', programming: 'Programming & Dev', career: 'Career & Jobs', gaming: 'Gaming & Esports', anime: 'Anime & Manga', music: 'Music & Concerts', books: 'Books & Reading', art_design: 'Photography, Art & Design', hobby: 'Hobbies & Crafts', beauty: 'Beauty & Fashion', pets_family: 'Pets, Family & Occasions', home: 'Home, Appliances & Property', cars: 'Cars & Motorbikes', travel: 'Travel & Mobility', entertainment: 'Film, TV & Video', work_tech: 'Digital Tools & Gadgets', learning: 'Learning & Languages', wellness: 'Fitness & Wellness', finance_shop: 'Finance & Money', shopping: 'Online Shopping & Deals', news: 'News & Current Events', social: 'Social Media & Web Culture', sports: 'Sports & Matches', services: 'Admin & Paperwork', daily_tools: 'Everyday Tools & Lookups', other: 'General Exploration' },
         tiers: { 1: 'Novice', 2: 'Apprentice', 3: 'Skilled', 4: 'Expert', 5: 'Grandmaster' }
       }
     };
@@ -1141,6 +1173,7 @@
     }
 
     function applyLanguageUI() {
+      try { renderTutorial(); } catch (e) {}
       const en = state.lang === 'en';
       document.documentElement.lang = en ? 'en' : 'zh-Hant';
       document.getElementById('btn-toggle-lang').textContent = en ? '中文' : 'EN';
@@ -1591,7 +1624,7 @@
       });
     }
     // When two categories score equally, the more "purpose-specific" one wins (place names are weakest)
-    const TIE_ORDER = ['daily_tools', 'services', 'finance_shop', 'news', 'life', 'shopping', 'work_tech', 'learning', 'wellness', 'sports', 'social', 'entertainment', 'travel', 'other'];
+    const TIE_ORDER = ['daily_tools', 'services', 'cars', 'ai', 'programming', 'career', 'finance_shop', 'news', 'home', 'food', 'beauty', 'pets_family', 'life', 'shopping', 'work_tech', 'learning', 'wellness', 'sports', 'social', 'gaming', 'anime', 'music', 'books', 'art_design', 'hobby', 'entertainment', 'travel', 'other'];
     const CLS_CACHE = new Map();
     function applyCatRules(q) {
       const rules = (typeof state !== 'undefined' && state.catRules) || [];
@@ -1665,6 +1698,58 @@
       return Array.from(words);
     }
 
+    // Self-learning: tokens (CJK bigrams, ASCII words) that almost always appear in one category in the user's own
+    // records are used to place their uncategorised records; hosts are learned the same way for page visits.
+    function learnTokens(q) {
+      const out = new Set();
+      const t = String(q || '').toLowerCase();
+      (t.match(/[\u4e00-\u9fff]+/g) || []).forEach(run => {
+        if (run.length === 2) out.add(run);
+        for (let i = 0; i + 2 <= run.length; i++) out.add(run.slice(i, i + 2));
+      });
+      (t.match(/[a-z][a-z0-9]{2,}/g) || []).forEach(w => { if (!STOPWORDS.has(w)) out.add(w); });
+      return out.size > 40 ? Array.from(out).slice(0, 40) : Array.from(out);
+    }
+    function learnFromOwnData(list) {
+      const tokStats = new Map(), hostStats = new Map();
+      const bump = (m, k, c) => { let o = m.get(k); if (!o) { o = { n: 0, c: {} }; m.set(k, o); } o.n++; o.c[c] = (o.c[c] || 0) + 1; };
+      for (const r of list) {
+        if (r.isMasked || r.category === 'other') continue;
+        for (const tk of learnTokens(r.query)) bump(tokStats, tk, r.category);
+        if (r.action === 'VISIT' && r.url) { const h = hostOf(r.url); if (h) bump(hostStats, h, r.category); }
+      }
+      const best = o => { let bc = null, bn = 0; for (const c in o.c) if (o.c[c] > bn) { bn = o.c[c]; bc = c; } return [bc, bn / o.n]; };
+      const cache = new Map();
+      let learned = 0;
+      for (const r of list) {
+        if (r.isMasked || r.category !== 'other') continue;
+        let cat = null;
+        if (r.action === 'VISIT' && r.url) {
+          const o = hostStats.get(hostOf(r.url));
+          if (o && o.n >= 4) { const [c, sh] = best(o); if (sh >= 0.8) cat = c; }
+        }
+        if (!cat) {
+          const key = r.query.toLowerCase();
+          if (cache.has(key)) cat = cache.get(key);
+          else {
+            const votes = {};
+            for (const tk of learnTokens(key)) {
+              const o = tokStats.get(tk);
+              if (!o || o.n < 3) continue;
+              const [c, sh] = best(o);
+              if (sh >= 0.75) votes[c] = (votes[c] || 0) + sh * Math.log2(o.n + 1);
+            }
+            let bc = null, bv = 0;
+            for (const c in votes) if (votes[c] > bv) { bv = votes[c]; bc = c; }
+            cat = bv >= 3 ? bc : null;
+            cache.set(key, cat);
+          }
+        }
+        if (cat) { r.category = cat; learned++; }
+      }
+      return learned;
+    }
+
     function tokenizeQuery(query) {
       return query
         .toLowerCase()
@@ -1687,13 +1772,17 @@
       let junkCount = 0;
       const junkSamples = [];
       const blockedByWord = {};
+      const yearAcc = {};
+      const yr = rec => (yearAcc[rec.year] = yearAcc[rec.year] || { raw: 0, junk: 0, blocked: 0, other: 0 });
       const blockedSamples = [];
 
       // Step 1: Drop junk, apply the privacy filter across ALL raw records, classify; sorted chronologically later so VISIT inherits session category & exact estMinutes
       const privacyProcessed = [];
       for (const rec of state.rawRecords) {
         if (state.filters.source !== 'ALL' && (rec.source || 'search') !== state.filters.source) continue;
+        yr(rec).raw++;
         if (isJunkRecord(rec)) {
+          yr(rec).junk++;
           junkCount++;
           if (junkSamples.length < 40) junkSamples.push({ query: String(rec.query || '').slice(0, 120), time: rec.time, action: rec.action });
           continue;
@@ -1702,14 +1791,17 @@
         const hitWord = blocklist.find(w => lower.includes(w));
         if (hitWord) {
           blockedCount++;
+          if (state.privacy.mode === 'hide') yr(rec).blocked++;
           blockedByWord[hitWord] = (blockedByWord[hitWord] || 0) + 1;
           if (blockedSamples.length < 300) blockedSamples.push({ query: rec.query.slice(0, 160), time: rec.time, word: hitWord, action: rec.action });
           if (state.privacy.mode === 'hide') continue;
-          privacyProcessed.push({ ...rec, query: '██████（已遮蔽私密內容）', isMasked: true, category: 'other', estMin: 0 });
+          privacyProcessed.push({ ...rec, query: '██████（已遮蔽私密內容）', url: '', isMasked: true, category: classifyRecord(rec), estMin: 0 });
         } else {
           privacyProcessed.push({ ...rec, isMasked: false, category: classifyRecord(rec), estMin: 0 });
         }
       }
+
+      const learnedCount = learnFromOwnData(privacyProcessed);
 
       // Unified chronological pass: inherit category for VISIT within 15 min of a SEARCH, and compute exact per-record estMin once
       const allChrono = [...privacyProcessed].sort((a, b) => a.time - b.time);
@@ -1758,6 +1850,7 @@
       if (state.excludeOther && otherTotal > 0 && otherTotal < privacyProcessed.length) {
         const keep = privacyProcessed.filter(r => r.isMasked || r.category !== 'other');
         excludedOther = privacyProcessed.length - keep.length;
+        privacyProcessed.forEach(r => { if (!r.isMasked && r.category === 'other') yr(r).other++; });
         privacyProcessed.length = 0;
         for (const r of keep) privacyProcessed.push(r);
       }
@@ -2047,7 +2140,7 @@
 
       state.analytics = {
         blockedCount,
-        junkCount, junkSamples, blockedByWord, blockedSamples, otherTop, otherShare, otherTotal, otherDomains, otherVisits, excludedOther, totalBeforeExclude,
+        junkCount, junkSamples, blockedByWord, blockedSamples, otherTop, otherShare, otherTotal, otherDomains, otherVisits, excludedOther, totalBeforeExclude, yearAcc, learnedCount,
         allYearsSorted,
         searchCount,
         visitCount,
@@ -2089,6 +2182,20 @@
         sports: { title: '賽場分析師', icon: '🏀', rarity: 'SR 熱血職', desc: '賽程、比分與戰績一手掌握，看球不只看熱鬧，更懂背後的數據與門道。', skills: ['賽況追蹤', '數據解讀', '應援熱情'] },
         services: { title: '生活事務管家', icon: '🏛️', rarity: 'SR 實務職', desc: '遇到行政手續、居家維修、車輛與帳務問題都能先查清楚再動手，把生活運轉得井井有條。', skills: ['流程拆解', '文件掌握', '穩健處理'] },
         daily_tools: { title: '隨身工具達人', icon: '🧰', rarity: 'R 效率職', desc: '天氣、翻譯、時間與各種小查詢，隨手一搜就解決，把搜尋引擎當成口袋裡的瑞士刀。', skills: ['即時查詢', '快速決策', '小事不拖'] },
+        food: { title: '美食探險家', icon: '🍽️', rarity: 'SSR 味蕾職', desc: '對吃有高度熱情，從排隊名店到自己下廚都不放過，總能找到下一餐的最佳解。', skills: ['味蕾雷達', '食譜解碼', '口袋名單'] },
+        beauty: { title: '造型煉成師', icon: '💄', rarity: 'SR 風格職', desc: '在保養、彩妝與穿搭之間找到屬於自己的風格，並懂得用搜尋避開踩雷。', skills: ['風格拿捏', '成分判讀', '穿搭配色'] },
+        pets_family: { title: '陪伴守護者', icon: '🐾', rarity: 'SR 溫暖職', desc: '把心力放在毛孩、家人與重要的日子上，用心準備每一個值得紀念的時刻。', skills: ['細心照顧', '節慶企劃', '禮物直覺'] },
+        home: { title: '居家改造師', icon: '🏠', rarity: 'SR 築巢職', desc: '關心家的每個角落，從家電、收納到房產行情都研究得清清楚楚。', skills: ['空間規劃', '家電比較', '維修判斷'] },
+        cars: { title: '路上機動手', icon: '🚗', rarity: 'SR 機動職', desc: '對車與機車的保養、費用、法規都有一套，上路前先把細節查清楚。', skills: ['保養排程', '費用估算', '法規掌握'] },
+        ai: { title: 'AI 協作領航員', icon: '🤖', rarity: 'SSR 前沿職', desc: '把生成式 AI 當成日常夥伴，擅長下提示詞、比較工具，快速找到最省力的做法。', skills: ['提示詞設計', '工具試煉', '效率放大'] },
+        programming: { title: '程式解謎者', icon: '🧑‍💻', rarity: 'SSR 邏輯職', desc: '遇到錯誤訊息不慌張，用搜尋拆解問題、查文件、找範例，把壞掉的東西修好。', skills: ['除錯直覺', '文件速讀', '架構思考'] },
+        career: { title: '職涯規劃師', icon: '💼', rarity: 'SR 發展職', desc: '持續關注履歷、面試與職場規則，一步步為下一個階段做準備。', skills: ['履歷打磨', '面試準備', '職場判斷'] },
+        gaming: { title: '遊戲戰術家', icon: '🎮', rarity: 'SR 熱血職', desc: '查攻略、研究配裝、追版本更新，總想把角色與技巧練到最佳狀態。', skills: ['攻略研究', '版本敏銳', '操作精進'] },
+        anime: { title: '二次元探險家', icon: '🎌', rarity: 'SR 興趣職', desc: '新番、漫畫與周邊都不放過，是朋友圈裡的推坑與考據擔當。', skills: ['新番雷達', '作品考據', '推坑話術'] },
+        music: { title: '旋律收藏家', icon: '🎵', rarity: 'SR 聽覺職', desc: '追新歌、查歌詞、搶演唱會門票，生活被音樂一段一段串起來。', skills: ['歌單編排', '搶票反應', '樂理好奇'] },
+        books: { title: '書海旅人', icon: '📖', rarity: 'SR 知性職', desc: '愛逛書單、讀書評，也樂於找下一本值得慢慢品味的書。', skills: ['書單嗅覺', '深度閱讀', '心得整理'] },
+        art_design: { title: '視覺創作者', icon: '🎨', rarity: 'SR 美感職', desc: '關注攝影、設計與藝術展覽，對構圖、配色與細節有自己的堅持。', skills: ['構圖眼光', '配色直覺', '靈感蒐集'] },
+        hobby: { title: '手作冒險家', icon: '🧶', rarity: 'R 興趣職', desc: '愛動手做、愛收集，也總在研究下一個值得投入的小嗜好。', skills: ['動手實作', '收藏熱情', '耐心打磨'] },
         other: { title: '跨界好奇旅人', icon: '🌌', rarity: 'SR 自由職', desc: '興趣橫跨多個領域，不受單一框架限制，總能從不同主題的交會點發現意想不到的新鮮事。', skills: ['跨界聯想', '快速切換', '全域好奇心'] }
       };
 
@@ -2106,6 +2213,20 @@
         sports: { title: 'Arena Analyst', icon: '🏀', rarity: 'SR Passion', desc: 'Follows schedules, scores and records, and watches games with an eye on the numbers behind them.', skills: ['Live Tracking', 'Stats Reading', 'Fan Energy'] },
         services: { title: 'Life Admin Steward', icon: '🏛️', rarity: 'SR Practical', desc: 'Looks up paperwork, home repairs, vehicles and bills before acting, keeping daily life running smoothly.', skills: ['Process Breakdown', 'Paper Trail', 'Steady Hands'] },
         daily_tools: { title: 'Pocket Toolkit Master', icon: '🧰', rarity: 'R Efficiency', desc: 'Weather, translation, time and small lookups are solved with a quick search; search as a pocket knife.', skills: ['Instant Lookup', 'Fast Decisions', 'No Small Delays'] },
+        food: { title: 'Flavor Explorer', icon: '🍽️', rarity: 'SSR Taste', desc: 'Passionate about eating, from famous queues to home cooking, always finding the next best meal.', skills: ['Taste Radar', 'Recipe Decoder', 'Pocket List'] },
+        beauty: { title: 'Style Alchemist', icon: '💄', rarity: 'SR Style', desc: 'Finds a personal look across skincare, makeup and outfits, and searches first to avoid bad buys.', skills: ['Style Sense', 'Ingredient Reading', 'Color Matching'] },
+        pets_family: { title: 'Companion Guardian', icon: '🐾', rarity: 'SR Warmth', desc: 'Puts heart into pets, family and the days that matter, preparing every memorable moment with care.', skills: ['Gentle Care', 'Occasion Planning', 'Gift Instinct'] },
+        home: { title: 'Home Optimizer', icon: '🏠', rarity: 'SR Nesting', desc: 'Cares about every corner of home, from appliances and storage to property prices.', skills: ['Space Planning', 'Appliance Comparing', 'Repair Judgement'] },
+        cars: { title: 'Road Mechanic', icon: '🚗', rarity: 'SR Mobility', desc: 'Knows costs, upkeep and rules for cars and motorbikes, and checks the details before riding out.', skills: ['Service Schedule', 'Cost Estimating', 'Rules Know-How'] },
+        ai: { title: 'AI Co-Pilot Navigator', icon: '🤖', rarity: 'SSR Frontier', desc: 'Treats generative AI as a daily partner, good at prompting and comparing tools to find the least effort path.', skills: ['Prompt Craft', 'Tool Trials', 'Leverage'] },
+        programming: { title: 'Code Puzzle Solver', icon: '🧑‍💻', rarity: 'SSR Logic', desc: 'Stays calm at error messages, breaking problems down with docs and examples until the broken thing works.', skills: ['Debug Instinct', 'Doc Skimming', 'System Thinking'] },
+        career: { title: 'Career Planner', icon: '💼', rarity: 'SR Growth', desc: 'Keeps an eye on resumes, interviews and workplace rules, preparing step by step for the next stage.', skills: ['Resume Polish', 'Interview Prep', 'Workplace Sense'] },
+        gaming: { title: 'Game Tactician', icon: '🎮', rarity: 'SR Passion', desc: 'Reads guides, studies builds and follows patches, always tuning characters and skills.', skills: ['Guide Research', 'Patch Sense', 'Execution'] },
+        anime: { title: 'Otaku Explorer', icon: '🎌', rarity: 'SR Hobby', desc: 'Never misses new seasons, manga and merch; the friend who recommends and fact-checks.', skills: ['Season Radar', 'Lore Digging', 'Recommendations'] },
+        music: { title: 'Melody Collector', icon: '🎵', rarity: 'SR Audio', desc: 'Chases new songs, lyrics and concert tickets; life is stitched together by music.', skills: ['Playlist Craft', 'Ticket Reflex', 'Theory Curiosity'] },
+        books: { title: 'Bookish Voyager', icon: '📖', rarity: 'SR Intellect', desc: 'Loves reading lists and reviews, always looking for the next book worth savoring.', skills: ['List Nose', 'Deep Reading', 'Notes'] },
+        art_design: { title: 'Visual Creator', icon: '🎨', rarity: 'SR Aesthetic', desc: 'Follows photography, design and exhibitions, with firm taste in composition, color and detail.', skills: ['Composition Eye', 'Color Instinct', 'Inspiration Hunting'] },
+        hobby: { title: 'Craft Adventurer', icon: '🧶', rarity: 'R Hobby', desc: 'Loves making and collecting, and is always researching the next small passion.', skills: ['Hands-On Making', 'Collector Spirit', 'Patient Polish'] },
         other: { title: 'Cross-Domain Nomad', icon: '🌌', rarity: 'SR Freestyle', desc: 'Explores freely across topics, connecting ideas from unexpected corners of the web.', skills: ['Lateral Thinking', 'Fast Context Switch', 'Pure Curiosity'] }
       };
       const base = (state.lang === 'en' ? classMapEn[primaryCat] : classMap[primaryCat]) || (state.lang === 'en' ? classMapEn.other : classMap.other);
@@ -2858,11 +2979,25 @@
       const rows = samples.length ? samples.map(r => `<div class="flex gap-2 py-1 border-b border-[var(--border-color)]"><span class="shrink-0 text-muted">${fmt(r.time)}</span><span class="shrink-0 px-1 rounded bg-amber-500/20 text-amber-300">${escapeHtml(r.word)}</span><span class="min-w-0 break-words">${escapeHtml(r.query)}</span></div>`).join('')
         : `<div class="text-muted py-1">${tt('目前沒有紀錄被過濾。', 'No records have been filtered.')}</div>`;
       const junkRows = a.junkSamples.length ? a.junkSamples.slice(0, 25).map(r => `<div class="py-0.5 break-all">${escapeHtml(r.query)}</div>`).join('') : '';
+      const yrs = Object.keys(a.yearAcc).sort((x, y) => y - x);
+      let totRaw = 0, totLost = 0;
+      const yrRows = yrs.map(y => {
+        const v = a.yearAcc[y];
+        const lost = v.junk + v.blocked + v.other;
+        totRaw += v.raw; totLost += lost;
+        const pctLost = v.raw ? (lost / v.raw * 100) : 0;
+        return `<tr class="border-b border-[var(--border-color)]"><td class="py-1 pr-2">${y}</td><td class="pr-2 text-right">${v.raw.toLocaleString()}</td><td class="pr-2 text-right">${v.junk.toLocaleString()}</td><td class="pr-2 text-right">${v.blocked.toLocaleString()}</td><td class="pr-2 text-right">${v.other.toLocaleString()}</td><td class="text-right font-bold ${pctLost > 1 ? 'text-amber-300' : 'text-emerald-400'}">${pctLost.toFixed(1)}%</td></tr>`;
+      }).join('');
+      const totPct = totRaw ? (totLost / totRaw * 100) : 0;
+      const yearTable = `<div><div class="font-bold mb-1">${tt(`各年度被排除的紀錄（整體 ${totPct.toFixed(1)}%）`, `Records left out per year (overall ${totPct.toFixed(1)}%)`)}</div>
+        <div class="overflow-x-auto"><table class="w-full text-[11px]"><thead class="text-muted"><tr><th class="text-left py-1 pr-2">${tt('年', 'Year')}</th><th class="text-right pr-2">${tt('原始', 'Raw')}</th><th class="text-right pr-2">${tt('無效', 'Invalid')}</th><th class="text-right pr-2">${tt('隱私移除', 'Privacy removed')}</th><th class="text-right pr-2">${tt('無法分類', 'Uncategorised')}</th><th class="text-right">${tt('排除比例', 'Left out')}</th></tr></thead><tbody>${yrRows}</tbody></table></div>
+        <div class="text-muted mt-1">${tt('預設只排除無效紀錄；隱私過濾用「打碼」所以不減少次數；無法分類的預設也計入。', 'By default only invalid records are left out; privacy uses masking so counts stay; uncategorised records are counted.')}</div></div>`;
       box.innerHTML = `
         <details class="elevated rounded-xl border border-[var(--border-color)] p-3 text-[11px]">
           <summary class="cursor-pointer font-bold">${tt('查看過濾標準與被過濾的內容', 'See the filter rules and what was filtered')}</summary>
           <div class="mt-2.5 space-y-3 leading-relaxed">
             <div class="text-muted">${tt('判斷方式很單純：紀錄的文字（搜尋字或網頁標題，不分大小寫）只要「包含」下面任何一個詞，就會被過濾。這是我預先列好的固定詞表，不是 AI 判斷，所以可能多刪（例如歌名裡有「分手」），也可能漏掉沒列到的說法。你可以關掉整個類別，或在上方加自己的詞。被過濾的紀錄只會顯示在你自己的螢幕上，不會進分享圖，也不會上傳。', 'The rule is simple: if a record\'s text (search words or page title, case-insensitive) contains any word below, it is filtered. The list is fixed and written in advance, not an AI judgement, so it can over-filter (for example a song title with a listed word) or miss phrases that are not listed. You can switch off a whole group or add your own words above. Filtered records are shown only on your screen; they never enter the share poster and are never uploaded.')}</div>
+            ${yearTable}
             ${presetHtml}${customHtml}
             <div><div class="font-bold mb-1">${tt(`已過濾 ${a.blockedCount} 筆${a.blockedCount > samples.length ? `（以下顯示最近 ${samples.length} 筆）` : ''}`, `${a.blockedCount} filtered${a.blockedCount > samples.length ? ` (latest ${samples.length} shown)` : ''}`)}</div><div class="max-h-60 overflow-y-auto">${rows}</div></div>
             <div><div class="font-bold mb-1">${tt(`另外自動排除 ${a.junkCount.toLocaleString()} 筆無效紀錄`, `${a.junkCount.toLocaleString()} invalid records were also removed automatically`)}</div>
@@ -2905,6 +3040,7 @@
               <input id="chk-excl-other" type="checkbox" ${state.excludeOther ? 'checked' : ''} class="accent-sky-400 mt-0.5" />
               <span>${tt(`不計入無法分類的紀錄（目前${state.excludeOther ? '已排除' : '若排除會少'} ${(state.excludeOther ? a.excludedOther : a.otherTotal).toLocaleString()} 筆，佔 ${pct}%）`, `Do not count uncategorised records (${state.excludeOther ? 'excluded now' : 'would remove'}: ${(state.excludeOther ? a.excludedOther : a.otherTotal).toLocaleString()}, ${pct}%)`)}</span>
             </label>
+            <div class="text-muted">${a.learnedCount ? tt(`已從你自己的紀錄學習，額外補分類 ${a.learnedCount.toLocaleString()} 筆（同一個詞或網站總是出現在同一類時，就沿用那一類）。`, `Learned from your own records: ${a.learnedCount.toLocaleString()} more records were placed (when a word or site almost always appears in one category, it follows that category).`) : ''}</div>
             <div class="text-muted">${tt('自動分類靠內建詞庫，人名、作品名、冷門店名很難全部收錄。下面是「其他」裡最常出現的內容，選一個分類按「歸類」，之後含有同樣文字的紀錄都會歸到那一類。規則只存在這個瀏覽器。', 'Automatic sorting uses a built-in word list, so names, titles and small shops cannot all be covered. Below are the most frequent items in "Other"; pick a category and press Assign, and every record containing that text will go there. Rules are stored only in this browser.')}</div>
             ${domRows ? `<div><div class="font-bold mb-1">${tt(`「其他」裡最常出現的網站（共 ${a.otherVisits.toLocaleString()} 次點擊，整個網站一次歸類最有效）`, `Most frequent sites in "Other" (${a.otherVisits.toLocaleString()} page visits; assigning a whole site is the fastest)`)}</div><div class="max-h-56 overflow-y-auto">${domRows}</div></div>` : ''}
             <div><div class="font-bold mb-1">${tt('最常出現的搜尋字或標題', 'Most frequent searches or titles')}</div><div class="max-h-72 overflow-y-auto">${rows}</div></div>
@@ -3018,6 +3154,119 @@
         try { await navigator.clipboard.writeText(t); showToast(tt('已複製，貼給站長即可', 'Copied; paste it to the site owner')); }
         catch (e) { const ta = document.getElementById('fb-diag'); ta.focus(); ta.select(); showToast(tt('請長按選取後手動複製', 'Select the text and copy it manually')); }
       });
+    }
+
+    // ==================== 8e. STEP-BY-STEP TUTORIAL (clips + notes, phone Takeout flow) ====================
+    const TUTORIAL_STEPS = [
+      { id: 1, media: 'image',
+        zh: { t: '先按「取消全選」', b: '打開 Google 匯出（takeout.google.com）。剛進去時 60 個項目全部打勾，先按「產品」旁邊的「取消全選」。按完這個鍵會變成「全選」，上方會顯示「已選取 0 個」（這張圖就是按完之後）。' },
+        en: { t: 'First tap "Deselect all"', b: 'Open Google Takeout (takeout.google.com). All 60 items start ticked, so tap "Deselect all" next to "Products". Afterwards the button reads "Select all" and the top shows "0 selected" (this picture is the state after tapping).' },
+        notes: [
+          { k: 'warn', zh: '不先取消的話，匯出會包含所有 Google 服務，檔案可能高達幾十 GB（我們實測過全選約 90 GB），手機根本下載不了。', en: 'If you skip this, everything is exported and the file can reach tens of GB (a full export measured about 90 GB), which a phone cannot download.' },
+          { k: 'key', zh: '確認上方是「已選取 0 個」再往下走。', en: 'Check that the top says "0 selected" before moving on.' }
+        ] },
+      { id: 2, media: 'video',
+        zh: { t: '往下滑，找到 Chrome 並打勾', b: '往下滑到「Chrome」（在 Blogger 和 Classroom 中間），勾選右邊的方框。勾好後，下方會出現「包含所有 Chrome 資料」按鈕。' },
+        en: { t: 'Scroll to Chrome and tick it', b: 'Scroll to "Chrome" (between Blogger and Classroom) and tick the box on the right. A "Include all Chrome data" button then appears underneath.' },
+        notes: [
+          { k: 'key', zh: '清單是依英文字母排序，慢慢往下滑就找得到。', en: 'The list is alphabetical; keep scrolling slowly and you will find it.' }
+        ] },
+      { id: 3, media: 'video',
+        zh: { t: 'Chrome 只留「歷史記錄」', b: '按「包含所有 Chrome 資料」，會跳出「Chrome 內容選項」。先按左上的「取消全選」，再只勾「歷史記錄」，最後按「確定」。回到清單後，Chrome 會顯示「已選取 1 個類型」。' },
+        en: { t: 'Keep only "History" for Chrome', b: 'Tap "Include all Chrome data" to open "Chrome content options". Tap "Deselect all" at the top left, tick only "History", then tap "OK". Back in the list, Chrome shows "1 type selected".' },
+        notes: [
+          { k: 'key', zh: '這個網站只讀「歷史記錄」。書籤、字典、擴充功能、裝置資訊等都用不到。', en: 'This site only reads "History". Bookmarks, dictionary, extensions, device info are not used.' }
+        ] },
+      { id: 4, media: 'video',
+        zh: { t: '繼續往下滑，找到 YouTube 並打勾', b: '再往下滑很長一段，找到「YouTube 和 YouTube Music」（在 Tasks、Tenor 之後），勾選右邊的方框。勾好後，上方會顯示「已選取 2 個」。' },
+        en: { t: 'Keep scrolling to YouTube and tick it', b: 'Scroll a long way further to "YouTube and YouTube Music" (after Tasks and Tenor) and tick its box. The top then shows "2 selected".' },
+        notes: [
+          { k: 'key', zh: '這段要滑比較久，但不用急，中間的項目都不用勾。', en: 'This part takes a while to scroll; none of the items in between need ticking.' }
+        ] },
+      { id: 5, media: 'video',
+        zh: { t: 'YouTube 只留「觀看記錄」', b: '按「包含所有 YouTube 資料」，在跳出的視窗先按「取消全選」，再只勾「觀看記錄」，按「確定」。' },
+        en: { t: 'Keep only "Watch history" for YouTube', b: 'Tap "Include all YouTube data", tap "Deselect all" in the pop-up, tick only "Watch history", then tap "OK".' },
+        notes: [
+          { k: 'warn', zh: '不要勾「影片」「影片中繼資料」「播放清單」這類項目。「影片」通常是你自己上傳的影片，檔案可能非常大。', en: 'Do not tick "Videos", "Video metadata", "Playlists" and the like. "Videos" are usually your own uploads and can be huge.' },
+          { k: 'key', zh: '勾完後，YouTube 會顯示「已選取 1 個類型」。', en: 'Afterwards YouTube shows "1 type selected".' }
+        ] },
+      { id: 6, media: 'video',
+        zh: { t: '按「下一步」，選擇寄信下載', b: '捲到最下面按「下一步」（上方應是「已選取 2 個，共 60 個」）。傳送方式選「以電子郵件傳送下載連結」，頻率選「僅匯出一次」，檔案類型選 .zip，大小選 2 GB，最後按「建立匯出作業」。出現「匯出進度」就完成了。' },
+        en: { t: 'Tap "Next step" and choose email delivery', b: 'Scroll to the bottom and tap "Next step" (the top should say "2 of 60 selected"). Choose "Send download link by email", frequency "Export once", file type .zip, size 2 GB, then tap "Create export". When "Export progress" appears you are done.' },
+        notes: [
+          { k: 'key', zh: '之後可以直接關掉頁面。Google 會把下載連結寄到你的信箱，通常幾分鐘到幾小時不等。', en: 'You can close the page now. Google emails you a download link, usually within minutes to a few hours.' }
+        ] }
+    ];
+
+    function renderTutorial() {
+      const box = document.getElementById('tutorial-box');
+      if (!box) return;
+      const prev = box.querySelector('details');
+      const wasOpen = prev ? prev.open : true;
+      const L = state.lang === 'en' ? 'en' : 'zh';
+      const noteHtml = n => `<div class="flex gap-2 rounded-lg p-2 ${n.k === 'warn' ? 'bg-amber-500/15 text-amber-300' : 'accent-soft'}"><span class="shrink-0 font-bold">${n.k === 'warn' ? tt('注意', 'Watch out') : tt('重點', 'Key point')}</span><span class="min-w-0">${escapeHtml(n[L])}</span></div>`;
+      const stepsHtml = TUTORIAL_STEPS.map(st => {
+        const poster = `guide-step${st.id}.jpg`;
+        const media = st.media === 'video'
+          ? `<div class="relative mx-auto w-full max-w-[220px] rounded-xl overflow-hidden border border-[var(--border-color)] bg-black"><video data-guide-video="guide-step${st.id}.mp4" poster="${poster}" muted loop playsinline preload="none" class="w-full block cursor-pointer" aria-label="${escapeHtml(st[L].t)}"></video><div class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/60 text-[10px] text-white pointer-events-none">${tt('點一下暫停', 'Tap to pause')}</div></div>`
+          : `<div class="mx-auto w-full max-w-[220px] rounded-xl overflow-hidden border border-[var(--border-color)]"><img src="${poster}" alt="${escapeHtml(st[L].t)}" loading="lazy" class="w-full block"></div>`;
+        return `<div class="space-y-2">
+          <div class="flex items-center gap-2"><span class="shrink-0 w-6 h-6 rounded-full btn-primary flex items-center justify-center font-bold text-[11px]">${st.id}</span><span class="font-bold text-xs">${escapeHtml(st[L].t)}</span></div>
+          ${media}
+          <div class="leading-relaxed">${escapeHtml(st[L].b)}</div>
+          ${(st.notes || []).map(noteHtml).join('')}
+        </div>`;
+      }).join('<div class="border-t border-[var(--border-color)]"></div>');
+      const quick = [
+        tt('取消全選（上方顯示「已選取 0 個」）', 'Deselect all (top shows "0 selected")'),
+        tt('Chrome → 只勾「歷史記錄」', 'Chrome → tick only "History"'),
+        tt('YouTube 和 YouTube Music → 只勾「觀看記錄」', 'YouTube and YouTube Music → tick only "Watch history"'),
+        tt('下一步 → 電子郵件、僅匯出一次、.zip、2 GB → 建立匯出作業', 'Next step → email, export once, .zip, 2 GB → Create export')
+      ];
+      box.innerHTML = `
+        <details ${wasOpen ? 'open' : ''} class="rounded-xl border border-[var(--accent)]/50 p-3 text-[11px] space-y-3 mb-3">
+          <summary class="cursor-pointer font-bold accent-text text-xs">${tt('📱 手機操作教學：6 步匯出 Chrome 歷史 + YouTube 觀看記錄', '📱 Phone walkthrough: export Chrome history + YouTube watch history in 6 steps')}</summary>
+          <div class="mt-3 space-y-3">
+            <div class="rounded-lg elevated border border-[var(--border-color)] p-2.5 space-y-1">
+              <div class="font-bold">${tt('重點速記', 'Quick summary')}</div>
+              ${quick.map((q, i) => `<div class="flex gap-2"><span class="shrink-0 font-bold accent-text">${i + 1}.</span><span>${q}</span></div>`).join('')}
+            </div>
+            <div class="text-muted">${tt('下面每一步都是從實際操作的錄影切出來的片段，會自動循環播放。', 'Each step below is a clip cut from a real screen recording and loops automatically.')}</div>
+            ${stepsHtml}
+            <div class="border-t border-[var(--border-color)]"></div>
+            <div class="space-y-2">
+              <div class="flex items-center gap-2"><span class="shrink-0 w-6 h-6 rounded-full btn-primary flex items-center justify-center font-bold text-[11px]">7</span><span class="font-bold text-xs">${tt('收到信後下載，丟進本網站', 'Download from the email and drop it here')}</span></div>
+              <div class="leading-relaxed">${tt('信裡按「下載」，把 .zip 檔直接放進下面的匯入區，不需要解壓縮。', 'Tap "Download" in the email and drop the .zip file into the import area below. No need to unzip.')}</div>
+              ${noteHtml({ k: 'key', zh: '如果被分成多個 .zip，全部一起放進來。', en: 'If it was split into several .zip files, drop them all together.' })}
+              ${noteHtml({ k: 'warn', zh: '這段影片匯出的是 Chrome 歷史和 YouTube 觀看記錄，不包含 Google 搜尋的字詞。想把搜尋字詞也算進去，請另外再匯出一次，只勾「我的活動」，並在「包含所有活動資料」裡只勾 Search、Chrome、YouTube。', en: 'This export has Chrome history and YouTube watch history, not Google search terms. To include searches, export once more with only "My Activity" ticked.' })}
+              <a href="https://takeout.google.com/settings/takeout/custom/myactivity" data-takeout-base="https://takeout.google.com/settings/takeout/custom/myactivity" target="_blank" rel="noopener" class="inline-block elevated border border-[var(--border-color)] px-3 py-2 rounded-xl font-semibold">${tt('打開「我的活動」匯出（含搜尋）', 'Open the "My Activity" export (searches)')}</a>
+            </div>
+          </div>
+        </details>`;
+      setupTutorialVideos(box);
+    }
+
+    let tutorialObserver = null;
+    function setupTutorialVideos(box) {
+      if (tutorialObserver) tutorialObserver.disconnect();
+      const vids = box.querySelectorAll('video[data-guide-video]');
+      vids.forEach(v => {
+        v.addEventListener('error', () => { v.removeAttribute('src'); }, { once: true });
+        v.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+      });
+      if (!('IntersectionObserver' in window)) return;
+      tutorialObserver = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          const v = en.target;
+          if (en.isIntersecting && en.intersectionRatio >= 0.5) {
+            if (!v.getAttribute('src')) v.src = v.dataset.guideVideo;
+            v.play().catch(() => {});
+          } else if (v.getAttribute('src')) {
+            v.pause();
+          }
+        });
+      }, { threshold: [0, 0.5, 1] });
+      vids.forEach(v => tutorialObserver.observe(v));
     }
 
     // ==================== 9. STUDIO UI & INTERACTIONS ====================
@@ -3273,7 +3522,7 @@
 
       // Modal & Onboarding Banner controls
       const modal = document.getElementById('connect-modal');
-      const openModal = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+      const openModal = () => { renderTutorial(); modal.classList.remove('hidden'); modal.classList.add('flex'); };
       const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
       document.getElementById('btn-open-connect').addEventListener('click', () => {
         document.getElementById('chk-merge-mode').checked = false;
